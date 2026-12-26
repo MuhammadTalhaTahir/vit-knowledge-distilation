@@ -148,7 +148,12 @@ def main(argv=None):
         scaler.load_state_dict(ck["scaler"])
         if floss: floss.load_state_dict(ck["floss"])
         start_ep, log, t_train = ck["epoch"] + 1, ck["log"], ck["t_train"]
-        torch.set_rng_state(ck["rng"]); torch.cuda.set_rng_state_all(ck["cuda_rng"]) if dev.type == "cuda" else None
+        torch.set_rng_state(ck["rng"].cpu())  # map_location moved it to the GPU; RNG states must be CPU ByteTensors
+        if dev.type == "cuda" and ck.get("cuda_rng"):
+            try:  # a checkpoint from a different GPU type/count may not match: fall back to fresh CUDA RNG
+                torch.cuda.set_rng_state_all([t.cpu() for t in ck["cuda_rng"]])
+            except Exception as e:
+                print(f"[train] cuda rng not restored ({e})")
         print(f"[train] resumed {name} at epoch {start_ep}")
 
     xv, yv = load_split(C.DATA, a.dataset, "val")

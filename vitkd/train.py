@@ -22,7 +22,7 @@ from . import common as C
 from .data import load_meta, load_split
 from .efficiency import profile
 from .losses import FeatureLoss, attention_transfer, kd_loss, task_loss
-from .metrics import PRIMARY, compute_metrics
+from .metrics import PRIMARY, compute_metrics, linear_cka
 from .models import ViT, build_vit, count_params
 
 # Per-dataset epoch budgets (chosen to fit the T4 budget; see docs/PLAN.md).
@@ -209,6 +209,15 @@ def main(argv=None):
         res[split] = compute_metrics(L, y, task)
         np.save(wdir / f"{split}_logits.npy", L.astype(np.float32))
         np.save(wdir / f"{split}_feats.npy", Fz)
+    # representation similarity to the teacher (and to the TA for progressive runs)
+    slots = ["cls_mid", "mean_mid", "cls_last", "mean_last"]
+    Fz_test = np.load(wdir / "test_feats.npy")
+    for ref in {"teacher", a.source} if a.mode != "ce" else {"teacher"}:
+        tf = C.WORK / a.dataset / "targets" / ref / "test_feats.npy"
+        if tf.exists():
+            Ft = np.load(tf)
+            res[f"cka_{'teacher' if ref == 'teacher' else 'ta'}"] = {
+                s: linear_cka(Fz_test[:5000, j], Ft[:5000, j]) for j, s in enumerate(slots)}
     rdir = res_path.parent
     rdir.mkdir(parents=True, exist_ok=True)
     np.save(rdir / "test_logits.npy", np.load(wdir / "test_logits.npy").astype(np.float16))

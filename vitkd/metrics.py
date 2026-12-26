@@ -98,3 +98,11 @@ def compute_metrics(logits, y, task):
 
 
 PRIMARY = {"multiclass": "top1", "ordinal": "top1", "multilabel": "auroc"}
+
+
+def linear_cka(x, y):
+    """Linear CKA (Kornblith et al., 2019) between two (n, d) representations."""
+    x = x.astype(np.float64); y = y.astype(np.float64)
+    x -= x.mean(0); y -= y.mean(0)
+    hsic = np.linalg.norm(x.T @ y, "fro") ** 2
+    return float(hsic / (np.linalg.norm(x.T @ x, "fro") * np.linalg.norm(y.T @ y, "fro")))

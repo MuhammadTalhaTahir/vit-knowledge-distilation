@@ -102,6 +102,22 @@ def main():
     df, teachers = load(a.results)
     if df.empty:
         print("no results yet"); return
+    # ---------------- per-run 95% bootstrap CIs (top-1, multiclass) ------ #
+    rng = np.random.default_rng(0)
+    lo, hi = [], []
+    labels = {}
+    for _, r in df.iterrows():
+        ds = r.dataset
+        if ds not in labels:
+            labels[ds] = load_labels(a.data, ds)
+        y = labels[ds]
+        p = Path(a.results) / ds / "runs" / r.run / "test_logits.npy"
+        if y is None or ds == "chestmnist" or not p.exists():
+            lo.append(np.nan); hi.append(np.nan); continue
+        c = (np.load(p).astype(np.float32).argmax(1) == y).astype(float)
+        bs = c[rng.integers(0, len(c), (1000, len(c)))].mean(1) * 100
+        lo.append(np.percentile(bs, 2.5)); hi.append(np.percentile(bs, 97.5))
+    df["test_top1_ci_low"], df["test_top1_ci_high"] = lo, hi
     df.to_csv(out / "runs.csv", index=False)
 
     # ---------------- summary over seeds -------------------------------- #

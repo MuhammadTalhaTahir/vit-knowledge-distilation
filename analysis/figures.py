@@ -144,6 +144,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="analysis/figures")
+    ap.add_argument("--summary", default="analysis/out/summary.csv")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     fig_attention_scaling(a.results, out)
@@ -152,7 +153,8 @@ def main():
         return
     for k in ("cka_teacher",):
         pass
-    summ = pd.read_csv(Path("analysis/out/summary.csv")) if Path("analysis/out/summary.csv").exists() else None
+    sp = Path(a.summary)
+    summ = pd.read_csv(sp, dtype={"tag": str}) if sp.exists() else None
     if summ is not None:
         summ["tag"] = summ["tag"].fillna("")
         fig_factorial(summ, out)

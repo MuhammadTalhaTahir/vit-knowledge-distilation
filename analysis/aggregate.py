@@ -128,7 +128,7 @@ def main():
 
     # ---------------- summary over seeds -------------------------------- #
     keys = ["dataset", "size", "attn", "strategy", "knowledge", "tag"]
-    num = [c for c in df.columns if c.startswith(("test_", "val_", "eff_")) and df[c].dtype != object] + ["params_m", "train_time_s"]
+    num = [c for c in df.columns if (c.startswith(("test_", "val_", "eff_", "cka_")) and pd.api.types.is_numeric_dtype(df[c]))] + ["params_m", "train_time_s"]
     g = df.groupby(keys)
     summ = g[num].agg(["mean", "std"])
     summ.columns = [f"{c}_{s}" for c, s in summ.columns]

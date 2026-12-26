@@ -48,7 +48,9 @@ def evaluate(model, x_u8, meta, bs=1024, return_feats=False, img=None):
     for s in range(0, len(x_u8), bs):
         xb = torch.from_numpy(np.ascontiguousarray(x_u8[s:s + bs])).to(dev)
         with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
-            o = model(C.preprocess(xb, meta["mean"], meta["std"], img))
+            if img is not None:
+                xb = C.resize_u8(xb, img)
+            o = model(C.preprocess(xb, meta["mean"], meta["std"]))
         L.append(o["logits"].float().cpu())
         if return_feats:
             Fs.append(torch.stack(o["feats"], 1).half().cpu())
@@ -101,7 +103,7 @@ def main(argv=None):
     # ---------------- data & targets (all GPU resident) ----------------- #
     views = C.load_views(a.dataset)
     N, V = views.shape[:2]
-    X = C.to_tensor_chunked(views, dev)
+    X = C.views_to_tensor(views, dev, a.img)
     ytr = np.load(C.DATA / a.dataset / "train_y.npy")
     Y = torch.from_numpy(ytr).to(dev)
     use_kd = a.mode != "ce"
@@ -153,7 +155,7 @@ def main(argv=None):
         for i in range(spe):
             idx = perm[i * a.bs:(i + 1) * a.bs]
             vi = vsel[idx]
-            x = C.preprocess(X[idx, vi], meta["mean"], meta["std"], img)
+            x = C.preprocess(X[idx, vi], meta["mean"], meta["std"])
             y = Y[idx]
             lr = C.cosine_lr(step, total, a.warmup * spe, a.lr)
             for g in opt.param_groups:

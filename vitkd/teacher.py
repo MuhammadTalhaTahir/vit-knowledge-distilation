@@ -22,12 +22,14 @@ EPOCHS = {"cifar100": 2, "tinyimagenet": 2, "chestmnist": 1, "dermamnist": 8, "r
 
 
 @torch.no_grad()
-def predict(model, x_u8, mean, std, size, bs=256, in_ch=3, return_feats=False):
+def predict(model, x_u8, mean, std, size, bs=256, in_ch=3, return_feats=False, student_size=None):
     model.eval()
     dev = C.device()
     outs, feats, attns = [], [], []
     for s in range(0, len(x_u8), bs):
         xb = torch.from_numpy(np.ascontiguousarray(x_u8[s:s + bs])).to(dev)
+        if student_size is not None:
+            xb = C.resize_u8(xb, student_size)
         with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
             o = model(C.preprocess(xb, mean, std, size, in_ch))
         outs.append(o["logits"].float().cpu())

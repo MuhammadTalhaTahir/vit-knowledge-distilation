@@ -26,7 +26,7 @@ def load_source(dataset, source, meta):
     m = ViT(ViTConfig(**ck["cfg"]))
     m.load_state_dict(ck["state"])
     size = ck["cfg"]["img_size"]  # TA may run at a reduced resolution (--img)
-    return m.to(dev), meta["mean"], meta["std"], (None if size == meta["img"] else size), meta["ch"]
+    return m.to(dev), meta["mean"], meta["std"], ("u8", size), meta["ch"]
 
 
 def cache(dataset, source, bs=512):
@@ -36,18 +36,21 @@ def cache(dataset, source, bs=512):
         print(f"[cache] {dataset}/{source} exists"); return out
     out.mkdir(parents=True, exist_ok=True)
     model, mean, std, size, in_ch = load_source(dataset, source, meta)
+    ssize = None
+    if isinstance(size, tuple):  # TA: quantised resize exactly as in training
+        ssize, size = (size[1] if size[1] != meta["img"] else None), None
     model.set_return_attn(True)
     views = C.load_views(dataset)
     N, V = views.shape[:2]
     flat = views.reshape(N * V, *views.shape[2:])
-    lg, ft, at = predict(model, flat, mean, std, size, bs=bs, in_ch=in_ch, return_feats=True)
+    lg, ft, at = predict(model, flat, mean, std, size, bs=bs, in_ch=in_ch, return_feats=True, student_size=ssize)
     np.save(out / "views_logits.npy", lg.astype(np.float16).reshape(N, V, -1))
     np.save(out / "views_feats.npy", ft.reshape(N, V, *ft.shape[1:]))
     if at is not None:
         np.save(out / "views_attn.npy", at.reshape(N, V, *at.shape[1:]))
     for split in ("val", "test"):
         x, _ = load_split(C.DATA, dataset, split)
-        lg, ft, at = predict(model, x, mean, std, size, bs=bs, in_ch=in_ch, return_feats=True)
+        lg, ft, at = predict(model, x, mean, std, size, bs=bs, in_ch=in_ch, return_feats=True, student_size=ssize)
         np.save(out / f"{split}_logits.npy", lg.astype(np.float32))
         np.save(out / f"{split}_feats.npy", ft)
     json.dump({"N": N, "V": V, "feat_dim": int(ft.shape[-1])}, open(out / "done.json", "w"))

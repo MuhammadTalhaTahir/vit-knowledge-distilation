@@ -44,6 +44,29 @@ def to_tensor_chunked(arr, dev, dtype=None, chunk=8192):
     return out
 
 
+def resize_u8(xb, size):
+    """uint8 (B,H,W,C) -> uint8 (B,size,size,C), bilinear + antialias (student
+    reduced-resolution inputs; applied identically to train views and eval images)."""
+    if xb.shape[1] == size:
+        return xb
+    x = xb.permute(0, 3, 1, 2).float()
+    x = F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False, antialias=True)
+    return x.round_().clamp_(0, 255).to(torch.uint8).permute(0, 2, 3, 1).contiguous()
+
+
+def views_to_tensor(views, dev, size=None, chunk=2048):
+    """(N,V,H,W,C) uint8 memmap -> device tensor, optionally resized per view."""
+    if size is None or size == views.shape[2]:
+        return to_tensor_chunked(views, dev)
+    N, V, _, _, Cc = views.shape
+    out = torch.empty((N, V, size, size, Cc), dtype=torch.uint8, device=dev)
+    for s in range(0, N, chunk):
+        xb = torch.from_numpy(np.ascontiguousarray(views[s:s + chunk])).to(dev)
+        b = xb.shape[0]
+        out[s:s + b] = resize_u8(xb.reshape(b * V, *xb.shape[2:]), size).view(b, V, size, size, Cc)
+    return out
+
+
 def preprocess(xb, mean, std, size=None, in_ch=None):
     """uint8 (B,H,W,C) on device -> normalised float (B,C,H',W')."""
     x = xb.permute(0, 3, 1, 2).float().div_(255)

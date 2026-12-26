@@ -146,9 +146,13 @@ def prepare(name, root, raw):
         np.save(out / f"{s}_y.npy", y)
     xtr = splits["train"][0]
     make_views(xtr, spec["views"], spec["vflip"], out / "views_x.npy")
-    f = xtr.reshape(-1, spec["ch"]).astype(np.float64) / 255.0
+    s1 = np.zeros(spec["ch"]); s2 = np.zeros(spec["ch"]); cnt = 0
+    for i in range(0, len(xtr), 2048):  # chunked: a float64 copy of TinyImageNet is ~9 GB
+        c = xtr[i:i + 2048].reshape(-1, spec["ch"]).astype(np.float64) / 255.0
+        s1 += c.sum(0); s2 += (c ** 2).sum(0); cnt += len(c)
+    mean = s1 / cnt; std = np.sqrt(s2 / cnt - mean ** 2)
     meta = dict(name=name, num_classes=nc, **spec,
-                mean=f.mean(0).tolist(), std=f.std(0).tolist(),
+                mean=mean.tolist(), std=std.tolist(),
                 sizes={s: int(len(v[1])) for s, v in splits.items()})
     json.dump(meta, open(out / "meta.json", "w"), indent=2)
     print(f"[data] {name}: {meta['sizes']} classes={nc}")

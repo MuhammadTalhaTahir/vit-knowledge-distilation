@@ -26,7 +26,7 @@ from .metrics import PRIMARY, compute_metrics, linear_cka
 from .models import ViT, build_vit, count_params
 
 # Per-dataset epoch budgets (chosen to fit the T4 budget; see docs/PLAN.md).
-EPOCHS = {"cifar100": 100, "tinyimagenet": 50, "chestmnist": 40, "dermamnist": 100, "retinamnist": 200}
+EPOCHS = {"cifar100": 50, "tinyimagenet": 25, "chestmnist": 15, "dermamnist": 50, "retinamnist": 100}
 
 
 def run_name(a):
@@ -35,18 +35,20 @@ def run_name(a):
         n += "-from_" + (a.source if a.source == "teacher" else "TA_" + a.source.split("-")[2])
     if a.tag:
         n += f"-{a.tag}"
+    if a.img:
+        n += f"-img{a.img}"
     return f"{n}-seed{a.seed}"
 
 
 @torch.no_grad()
-def evaluate(model, x_u8, meta, bs=1024, return_feats=False):
+def evaluate(model, x_u8, meta, bs=1024, return_feats=False, img=None):
     model.eval()
     dev = C.device()
     L, Fs = [], []
     for s in range(0, len(x_u8), bs):
         xb = torch.from_numpy(np.ascontiguousarray(x_u8[s:s + bs])).to(dev)
         with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
-            o = model(C.preprocess(xb, meta["mean"], meta["std"]))
+            o = model(C.preprocess(xb, meta["mean"], meta["std"], img))
         L.append(o["logits"].float().cpu())
         if return_feats:
             Fs.append(torch.stack(o["feats"], 1).half().cpu())
@@ -77,6 +79,7 @@ def get_args(argv=None):
     ap.add_argument("--eval_every", type=int, default=5)
     ap.add_argument("--max_steps", type=int, help="debug: stop early")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--img", type=int, help="student input resolution (views are resized); default: dataset res")
     return ap.parse_args(argv)
 
 
@@ -86,6 +89,7 @@ def main(argv=None):
     dev = C.device()
     meta = load_meta(C.DATA, a.dataset)
     task = meta["task"]
+    img = a.img or meta["img"]
     epochs = a.epochs or EPOCHS[a.dataset]
     name = run_name(a)
     wdir = C.WORK / a.dataset / "runs" / name
@@ -95,7 +99,7 @@ def main(argv=None):
     wdir.mkdir(parents=True, exist_ok=True)
 
     # ---------------- data & targets (all GPU resident) ----------------- #
-    views = np.load(C.DATA / a.dataset / "views_x.npy", mmap_mode="r")
+    views = C.load_views(a.dataset)
     N, V = views.shape[:2]
     X = C.to_tensor_chunked(views, dev)
     ytr = np.load(C.DATA / a.dataset / "train_y.npy")
@@ -113,7 +117,7 @@ def main(argv=None):
     kw = {"drop_path": a.drop_path}
     if a.lin_k: kw["lin_k"] = a.lin_k
     if a.perf_m: kw["perf_m"] = a.perf_m
-    model = build_vit(a.size, a.attn, meta["img"], meta["patch"], meta["num_classes"],
+    model = build_vit(a.size, a.attn, img, meta["patch"], meta["num_classes"],
                       in_ch=meta["ch"], **kw).to(dev)
     if use_at:
         model.set_return_attn(True)
@@ -149,7 +153,7 @@ def main(argv=None):
         for i in range(spe):
             idx = perm[i * a.bs:(i + 1) * a.bs]
             vi = vsel[idx]
-            x = C.preprocess(X[idx, vi], meta["mean"], meta["std"])
+            x = C.preprocess(X[idx, vi], meta["mean"], meta["std"], img)
             y = Y[idx]
             lr = C.cosine_lr(step, total, a.warmup * spe, a.lr)
             for g in opt.param_groups:
@@ -184,7 +188,7 @@ def main(argv=None):
         rec = {"epoch": ep, "lr": lr, "time_s": t_train,
                **dict(zip(["l_task", "l_kd", "l_feat", "l_at"], (agg / max(1, i + 1)).tolist()))}
         if (ep + 1) % a.eval_every == 0 or ep == epochs - 1 or a.max_steps:
-            mv = compute_metrics(evaluate(model, xv, meta), yv, task)
+            mv = compute_metrics(evaluate(model, xv, meta, img=img), yv, task)
             rec["val_primary"] = mv[PRIMARY[task]]
         log.append(rec)
         print(f"[{name}] {rec}", flush=True)
@@ -205,7 +209,7 @@ def main(argv=None):
            "params_m": count_params(model) / 1e6, "train_time_s": t_train, "log": log}
     for split in ("val", "test"):
         x, y = load_split(C.DATA, a.dataset, split)
-        L, Fz = evaluate(model, x, meta, return_feats=True)
+        L, Fz = evaluate(model, x, meta, return_feats=True, img=img)
         res[split] = compute_metrics(L, y, task)
         np.save(wdir / f"{split}_logits.npy", L.astype(np.float32))
         np.save(wdir / f"{split}_feats.npy", Fz)
@@ -221,7 +225,7 @@ def main(argv=None):
     rdir = res_path.parent
     rdir.mkdir(parents=True, exist_ok=True)
     np.save(rdir / "test_logits.npy", np.load(wdir / "test_logits.npy").astype(np.float16))
-    res["efficiency"] = profile(model, meta["img"], meta["ch"], dev)
+    res["efficiency"] = profile(model, img, meta["ch"], dev)
     C.save_json(res, res_path)
     if ck_path.exists():
         ck_path.unlink()

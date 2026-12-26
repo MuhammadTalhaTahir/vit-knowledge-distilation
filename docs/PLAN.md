@@ -38,7 +38,18 @@ Compute: an 8-thread laptop CPU (i5-8350U, 8 GB RAM, no GPU) and Google Colab (f
 5. **Consistent offline KD through a cached view bank.** V fixed augmented views per training image (pad-crop + flips). The teacher, and later each TA, is run once over all views, and its logits, pooled hidden states and CLS attention are cached. Teacher and student therefore see the *same* view (Beyer et al., 2022), and student training never runs the 86M teacher.
 6. **Efficient attention:** Linformer with k = n/4 and E/F shared across heads; Performer FAVOR+ with m = 64 orthogonal positive random features, redrawn every 1000 steps. Standard attention uses PyTorch SDPA (fused kernels), which makes it a strong baseline.
 
-## 3. Experimental grid (per dataset)
+## 2b. Budget revision (2026-12-26): Colab free tier
+
+The Colab account has no subscription. The T4 is free-tier, about 4 h per session plus a daily quota, but the full grid needed about 40 T4-hours. Revised to about 10–12 T4-hours spread over several sessions:
+* Teacher fine-tuning epochs: CIFAR 2, Tiny 2, Chest 1, Derma 8, Retina 20. Views used per image: CIFAR 4, Tiny 2, Chest 2, Derma 8, Retina 16.
+* Student/TA epochs: CIFAR 50, Tiny 25, Chest 15, Derma 50, Retina 100.
+* Core grid: 11 runs/seed. The TA-CE reference run moves to the ablations.
+* Seeds: 3 on CIFAR-100 and DermaMNIST, 2 on ChestMNIST and TinyImageNet.
+* Ablations: CIFAR-100 only, 2 seeds.
+* RetinaMNIST runs **locally on the laptop CPU**. Its teacher was trained and cached on the T4; students and TAs run at 64² (`--img 64`, 64 tokens).
+* The queue is ordered so that an interrupted quota still leaves complete seed-0 results for all datasets.
+
+## 3. Experimental grid (per dataset), original full design
 
 * Teacher fine-tuning, then caching teacher targets.
 * TAs (seed 0): `ta-ce`, `ta-kd` (T→TA, output), `ta-kd_feat` (T→TA, output + feature), then caching TA targets.

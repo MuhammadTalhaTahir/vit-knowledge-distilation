@@ -25,7 +25,8 @@ def load_source(dataset, source, meta):
     ck = torch.load(C.WORK / dataset / "runs" / source / "model.pt", map_location=dev)
     m = ViT(ViTConfig(**ck["cfg"]))
     m.load_state_dict(ck["state"])
-    return m.to(dev), meta["mean"], meta["std"], None, meta["ch"]
+    size = ck["cfg"]["img_size"]  # TA may run at a reduced resolution (--img)
+    return m.to(dev), meta["mean"], meta["std"], (None if size == meta["img"] else size), meta["ch"]
 
 
 def cache(dataset, source, bs=512):
@@ -36,7 +37,7 @@ def cache(dataset, source, bs=512):
     out.mkdir(parents=True, exist_ok=True)
     model, mean, std, size, in_ch = load_source(dataset, source, meta)
     model.set_return_attn(True)
-    views = np.load(C.DATA / dataset / "views_x.npy", mmap_mode="r")
+    views = C.load_views(dataset)
     N, V = views.shape[:2]
     flat = views.reshape(N * V, *views.shape[2:])
     lg, ft, at = predict(model, flat, mean, std, size, bs=bs, in_ch=in_ch, return_feats=True)

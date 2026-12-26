@@ -18,6 +18,15 @@ TEACHER_MEAN, TEACHER_STD = (0.5, 0.5, 0.5), (0.5, 0.5, 0.5)   # augreg ViT
 TEACHER_RES = 224
 
 
+# Views per training image actually used (free-tier T4 budget; the bank may hold more).
+VIEWS_USED = {"cifar100": 4, "tinyimagenet": 2, "chestmnist": 2, "dermamnist": 8, "retinamnist": 16}
+
+
+def load_views(dataset):
+    v = np.load(DATA / dataset / "views_x.npy", mmap_mode="r")
+    return v[:, :VIEWS_USED.get(dataset, v.shape[1])]
+
+
 def seed_all(s):
     random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
 

@@ -18,7 +18,7 @@ from .losses import task_loss
 from .metrics import compute_metrics
 from .models import TeacherViT
 
-EPOCHS = {"cifar100": 3, "tinyimagenet": 3, "chestmnist": 3, "dermamnist": 10, "retinamnist": 20}
+EPOCHS = {"cifar100": 2, "tinyimagenet": 2, "chestmnist": 1, "dermamnist": 8, "retinamnist": 20}
 
 
 @torch.no_grad()
@@ -67,7 +67,7 @@ def main():
         model.load_state_dict(torch.load(out / "model.pt", map_location=dev))
         return finish(model, a, epochs, [], 0.0, task, dev, res_path)
 
-    views = np.load(C.DATA / a.dataset / "views_x.npy", mmap_mode="r")
+    views = C.load_views(a.dataset)
     ytr = torch.from_numpy(np.load(C.DATA / a.dataset / "train_y.npy")).to(dev)
     views_t = C.to_tensor_chunked(views, dev)
     N, V = views.shape[:2]

@@ -136,7 +136,7 @@ def main(argv=None):
     start_ep, log, t_train = 0, [], 0.0
     ck_path = wdir / "ckpt.pt"
     if ck_path.exists():  # resume after Colab disconnects
-        ck = torch.load(ck_path, map_location=dev)
+        ck = torch.load(ck_path, map_location=dev, weights_only=False)  # own checkpoint
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         scaler.load_state_dict(ck["scaler"])
         if floss: floss.load_state_dict(ck["floss"])
@@ -155,7 +155,7 @@ def main(argv=None):
         agg = torch.zeros(4, device=dev)
         for i in range(spe):
             idx_full = perm[i * a.bs:(i + 1) * a.bs]
-            lr = C.cosine_lr(step, total, a.warmup * spe, a.lr)
+            lr = float(C.cosine_lr(step, total, a.warmup * spe, a.lr))
             for g in opt.param_groups:
                 g["lr"] = lr
             opt.zero_grad(set_to_none=True)

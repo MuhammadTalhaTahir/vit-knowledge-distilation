@@ -22,7 +22,7 @@ def load_source(dataset, source, meta):
         m = TeacherViT(meta["num_classes"], pretrained=False)
         m.load_state_dict(torch.load(C.WORK / dataset / "teacher" / "model.pt", map_location=dev))
         return m.to(dev), C.TEACHER_MEAN, C.TEACHER_STD, C.TEACHER_RES, 3
-    ck = torch.load(C.WORK / dataset / "runs" / source / "model.pt", map_location=dev)
+    ck = torch.load(C.WORK / dataset / "runs" / source / "model.pt", map_location=dev, weights_only=False)
     m = ViT(ViTConfig(**ck["cfg"]))
     m.load_state_dict(ck["state"])
     size = ck["cfg"]["img_size"]  # TA may run at a reduced resolution (--img)

@@ -71,7 +71,9 @@ def sh(mod, argv, dry):
     cmd = [sys.executable, "-m", f"vitkd.{mod}", *argv]
     print("$", " ".join(cmd), flush=True)
     if not dry:
-        subprocess.run(cmd, check=True)
+        rc = subprocess.run(cmd).returncode
+        if rc != 0:  # keep going: one failed run must not stall the queue
+            print(f"!! FAILED (rc={rc}): {' '.join(cmd)}", flush=True)
 
 
 def main():

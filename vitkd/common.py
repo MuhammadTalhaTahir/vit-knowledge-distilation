@@ -54,11 +54,14 @@ def resize_u8(xb, size):
     return x.round_().clamp_(0, 255).to(torch.uint8).permute(0, 2, 3, 1).contiguous()
 
 
-def views_to_tensor(views, dev, size=None, chunk=2048):
-    """(N,V,H,W,C) uint8 memmap -> device tensor, optionally resized per view."""
+def views_to_tensor(views, dev, size=None, max_imgs=1024):
+    """(N,V,H,W,C) uint8 memmap -> device tensor, optionally resized per view.
+    Resizing converts to float, so chunks hold at most `max_imgs` view images
+    (~200 MB at 128^2) to stay small when several runs share one GPU."""
     if size is None or size == views.shape[2]:
         return to_tensor_chunked(views, dev)
     N, V, _, _, Cc = views.shape
+    chunk = max(1, max_imgs // V)
     out = torch.empty((N, V, size, size, Cc), dtype=torch.uint8, device=dev)
     for s in range(0, N, chunk):
         xb = torch.from_numpy(np.ascontiguousarray(views[s:s + chunk])).to(dev)

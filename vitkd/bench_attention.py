@@ -37,6 +37,16 @@ def make(attn, img, patch):
     return build_vit("s", attn, img, patch, 100, lin_k=64, perf_m=64)
 
 
+def _cpu_name():
+    try:
+        for l in open("/proc/cpuinfo"):
+            if l.startswith("model name"):
+                return l.split(":", 1)[1].strip() + " CPU"
+    except OSError:
+        pass
+    return platform.machine()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -68,7 +78,7 @@ def main():
                 r["error"] = str(e)[:120]
             print(r, flush=True)
             rows.append(r)
-    info = {"device": torch.cuda.get_device_name() if dev.type == "cuda" else platform.processor() or platform.machine(),
+    info = {"device": torch.cuda.get_device_name() if dev.type == "cuda" else _cpu_name(),
             "threads": torch.get_num_threads(), "torch": torch.__version__}
     C.save_json({"info": info, "rows": rows}, a.out)
 

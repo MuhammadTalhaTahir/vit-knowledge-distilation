@@ -1,6 +1,6 @@
 {
   "info": {
-    "device": "x86_64",
+    "device": "Intel Core i5-8350U CPU (4 threads)",
     "threads": 4,
     "torch": "2.16.0+cpu"
   },

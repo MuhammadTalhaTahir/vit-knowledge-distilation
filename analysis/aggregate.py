@@ -41,6 +41,9 @@ def parse_run(r):
             row[f"val_{k}"] = v
     for k, v in r.get("efficiency", {}).items():
         row[f"eff_{k}"] = v
+    for ref in ("cka_teacher", "cka_ta"):
+        for k, v in r.get(ref, {}).items():
+            row[f"{ref}_{k}"] = v
     return row
 
 

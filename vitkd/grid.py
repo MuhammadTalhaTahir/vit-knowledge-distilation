@@ -65,8 +65,11 @@ def ablation_runs(dataset, ta_kd, ta_kdf, seeds=(0, 1)):
     return r
 
 
+ACCUM = 1
+
+
 def to_argv(dataset, r, img):
-    argv = ["--dataset", dataset]
+    argv = ["--dataset", dataset, "--accum", str(ACCUM)]
     for k, v in r.items():
         argv += [f"--{k}", str(v)]
     if img:
@@ -91,7 +94,10 @@ def main():
     ap.add_argument("--img", type=int, default=None)
     ap.add_argument("--extended", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--accum", type=int, default=1)
     a = ap.parse_args()
+    global ACCUM
+    ACCUM = a.accum
     ta_kd, ta_kdf = ta_names(a.img)
     st = a.stage
     if st in ("teacher", "all"):

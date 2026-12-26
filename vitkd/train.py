@@ -81,6 +81,7 @@ def get_args(argv=None):
     ap.add_argument("--eval_every", type=int, default=5)
     ap.add_argument("--max_steps", type=int, help="debug: stop early")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--accum", type=int, default=1, help="micro-batches per step (memory only)")
     ap.add_argument("--img", type=int, help="student input resolution (views are resized); default: dataset res")
     return ap.parse_args(argv)
 
@@ -153,34 +154,37 @@ def main(argv=None):
         vsel = torch.randint(0, V, (N,), device=dev)
         agg = torch.zeros(4, device=dev)
         for i in range(spe):
-            idx = perm[i * a.bs:(i + 1) * a.bs]
-            vi = vsel[idx]
-            x = C.preprocess(X[idx, vi], meta["mean"], meta["std"])
-            y = Y[idx]
+            idx_full = perm[i * a.bs:(i + 1) * a.bs]
             lr = C.cosine_lr(step, total, a.warmup * spe, a.lr)
             for g in opt.param_groups:
                 g["lr"] = lr
-            with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
-                o = model(x)
-                l_task = task_loss(o["logits"].float(), y, task)
-                loss = l_task if not use_kd else (1 - a.alpha) * l_task
-                l_kd = l_f = l_at = torch.zeros((), device=dev)
-                if use_kd:
-                    l_kd = kd_loss(o["logits"], TL[idx, vi], a.T, task)
-                    loss = loss + a.alpha * l_kd
-                if use_feat:
-                    ft = TF[idx, vi]
-                    l_f = floss(o["feats"], [ft[:, j] for j in range(ft.shape[1])])
-                    loss = loss + a.beta * l_f
-                if use_at:
-                    l_at = attention_transfer(o["attn"], TA_[idx, vi])
-                    loss = loss + a.gamma * l_at
             opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
+            # gradient accumulation: identical update, lower peak memory (CPU runs)
+            for idx in idx_full.chunk(a.accum):
+                vi = vsel[idx]
+                x = C.preprocess(X[idx, vi], meta["mean"], meta["std"])
+                y = Y[idx]
+                with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
+                    o = model(x)
+                    l_task = task_loss(o["logits"].float(), y, task)
+                    loss = l_task if not use_kd else (1 - a.alpha) * l_task
+                    l_kd = l_f = l_at = torch.zeros((), device=dev)
+                    if use_kd:
+                        l_kd = kd_loss(o["logits"], TL[idx, vi], a.T, task)
+                        loss = loss + a.alpha * l_kd
+                    if use_feat:
+                        ft = TF[idx, vi]
+                        l_f = floss(o["feats"], [ft[:, j] for j in range(ft.shape[1])])
+                        loss = loss + a.beta * l_f
+                    if use_at:
+                        l_at = attention_transfer(o["attn"], TA_[idx, vi])
+                        loss = loss + a.gamma * l_at
+                scaler.scale(loss * (len(idx) / len(idx_full))).backward()
+                agg += torch.stack([l_task.detach().float(), l_kd.detach().float(), l_f.detach().float(),
+                                    l_at.detach().float()]) / a.accum
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(params, 1.0)
             scaler.step(opt); scaler.update()
-            agg += torch.stack([l_task.detach().float(), l_kd.detach().float(), l_f.detach().float(), l_at.detach().float()])
             step += 1
             if a.max_steps and step >= a.max_steps:
                 break

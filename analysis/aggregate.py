@@ -57,9 +57,14 @@ def load(results):
     return pd.DataFrame(rows), teachers
 
 
+RESULTS_ROOT = ["results"]
+
+
 def load_labels(data_root, ds):
-    p = Path(data_root) / ds / "test_y.npy"
-    return np.load(p) if p.exists() else None
+    for p in (Path(RESULTS_ROOT[0]) / ds / "test_y.npy", Path(data_root) / ds / "test_y.npy"):
+        if p.exists():
+            return np.load(p)
+    return None
 
 
 def correct_vec(logits, y, task_multilabel):
@@ -99,6 +104,7 @@ def main():
     ap.add_argument("--out", default="analysis/out")
     a = ap.parse_args()
     out = Path(a.out); (out / "tables").mkdir(parents=True, exist_ok=True)
+    RESULTS_ROOT[0] = a.results
     df, teachers = load(a.results)
     if df.empty:
         print("no results yet"); return

@@ -230,6 +230,9 @@ def main(argv=None):
                 s: linear_cka(Fz_test[:5000, j], Ft[:5000, j]) for j, s in enumerate(slots)}
     rdir = res_path.parent
     rdir.mkdir(parents=True, exist_ok=True)
+    lab = C.RESULTS / a.dataset / "test_y.npy"   # labels next to results (for McNemar / bootstrap)
+    if not lab.exists():
+        np.save(lab, load_split(C.DATA, a.dataset, "test")[1])
     np.save(rdir / "test_logits.npy", np.load(wdir / "test_logits.npy").astype(np.float16))
     res["efficiency"] = profile(model, img, meta["ch"], dev)
     C.save_json(res, res_path)

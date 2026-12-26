@@ -82,3 +82,7 @@ Optimization: AdamW, lr 1e-3, wd 0.05, batch 256, 5 warm-up epochs + cosine sche
 3. `paper/`: a Springer LNCS paper (LaTeX), mirrored to Google Docs.
 4. Thesis manuscript (Google Docs, exported to `thesis/`).
 5. Defense deck, 12–15 slides (Google Slides, exported to `slides/`).
+
+## Progress log
+- 2026-12-26: T4 session 1 (~4h) completed GPU attention bench, CIFAR-100 teacher (92.49%), CIFAR TAs and the full 11-run CIFAR seed-0 grid, DermaMNIST teacher; stopped during Derma TA-kd (epoch 40/50, resumable from checkpoint). Colab then refused a GPU ("usage limits") — the queue resumes in the next session (re-run cell 1, then cell 3).
+- Local CPU: RetinaMNIST grid at 64px (TA-kd_feat 51.75%, students in progress; fill pass scheduled).

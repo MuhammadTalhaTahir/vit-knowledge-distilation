@@ -31,8 +31,8 @@ EPOCHS = {"cifar100": 100, "tinyimagenet": 50, "chestmnist": 40, "dermamnist": 1
 
 def run_name(a):
     n = f"{a.size}-{a.attn}-{a.mode}"
-    if a.mode != "ce":
-        n += f"-from_{a.source}"
+    if a.mode != "ce":  # TA sources are long run names; abbreviate e.g. TA_kd_feat
+        n += "-from_" + (a.source if a.source == "teacher" else "TA_" + a.source.split("-")[2])
     if a.tag:
         n += f"-{a.tag}"
     return f"{n}-seed{a.seed}"

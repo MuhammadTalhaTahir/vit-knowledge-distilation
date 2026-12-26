@@ -18,4 +18,6 @@ for ds in cifar100 chestmnist tinyimagenet; do grid $ds teacher; grid $ds tas; g
 for ds in cifar100 chestmnist tinyimagenet; do grid $ds students --seeds 1 2; done
 # D: ablations
 for ds in cifar100 chestmnist tinyimagenet; do grid $ds ablations; done
+# E: make sure every teacher has its evaluation/profiling record
+for ds in retinamnist dermamnist cifar100 chestmnist tinyimagenet; do fetch $ds; python -m vitkd.teacher --dataset $ds; done
 echo QUEUE_DONE

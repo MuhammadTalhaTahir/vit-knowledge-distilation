@@ -62,6 +62,11 @@ def main():
     if res_path.exists() and (out / "model.pt").exists():
         print("[teacher] done already"); return
 
+    if (out / "model.pt").exists():  # trained already (e.g. crashed while profiling): evaluate only
+        model = TeacherViT(nc, pretrained=False).to(dev)
+        model.load_state_dict(torch.load(out / "model.pt", map_location=dev))
+        return finish(model, a, epochs, [], 0.0, task, dev, res_path)
+
     views = np.load(C.DATA / a.dataset / "views_x.npy", mmap_mode="r")
     ytr = torch.from_numpy(np.load(C.DATA / a.dataset / "train_y.npy")).to(dev)
     views_t = C.to_tensor_chunked(views, dev)
@@ -106,15 +111,26 @@ def main():
         mv = compute_metrics(lv, yv, task)
         log.append({"epoch": ep, "val": mv, "time_s": time.time() - t0})
         print(f"[teacher {a.dataset}] epoch {ep} val {mv}", flush=True)
-    del views_t
+    del views_t, opt
+    torch.cuda.empty_cache()
     torch.save(model.state_dict(), out / "model.pt")
+    json_log = out / "train_log.json"
+    C.save_json({"log": log, "train_time_s": time.time() - t0}, json_log)
+    finish(model, a, epochs, log, time.time() - t0, task, dev, res_path)
+
+
+def finish(model, a, epochs, log, train_time, task, dev, res_path):
+    tl = C.WORK / a.dataset / "teacher" / "train_log.json"
+    if not log and tl.exists():
+        import json
+        d = json.load(open(tl)); log, train_time = d["log"], d["train_time_s"]
     res = {"dataset": a.dataset, "run": "teacher", "model": "ViT-B/16", "args": vars(a),
-           "epochs": epochs, "train_time_s": time.time() - t0, "log": log}
+           "epochs": epochs, "train_time_s": train_time, "log": log}
     for split in ("val", "test"):
         x, y = load_split(C.DATA, a.dataset, split)
         (l,) = predict(model, x, C.TEACHER_MEAN, C.TEACHER_STD, C.TEACHER_RES)
         res[split] = compute_metrics(l, y, task)
-    res["efficiency"] = profile(model, C.TEACHER_RES, 3, dev)
+    res["efficiency"] = profile(model, C.TEACHER_RES, 3, dev, batch=32)
     C.save_json(res, res_path)
     print("[teacher] test:", res["test"])
 

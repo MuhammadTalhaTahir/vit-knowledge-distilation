@@ -50,6 +50,15 @@ def latency(m, x, warmup=10, iters=50, amp=False):
 def peak_memory_mb(m, x, train=False, amp=True):
     if x.device.type != "cuda":
         return None
+    try:
+        return _peak_memory_mb(m, x, train, amp)
+    except torch.cuda.OutOfMemoryError:
+        m.zero_grad(set_to_none=True)
+        torch.cuda.empty_cache()
+        return None
+
+
+def _peak_memory_mb(m, x, train, amp):
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     base = torch.cuda.memory_allocated()

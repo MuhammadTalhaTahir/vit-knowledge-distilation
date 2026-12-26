@@ -53,7 +53,7 @@ def ablation_runs(dataset):
         for T in (1, 2, 8):
             r.append(dict(size="s", attn="std", mode="kd", source="teacher", seed=0, T=T, tag=f"T{T}"))
         # A4 efficient-attention rank / feature count
-        for k in (8, 16, 64):
+        for k in (8, 32, 64):  # default k=n/4=16 for CIFAR
             r.append(dict(size="s", attn="lin", mode="kd_feat", source="teacher", seed=0, lin_k=k, tag=f"k{k}"))
         for m in (16, 32, 128):
             r.append(dict(size="s", attn="perf", mode="kd_feat", source="teacher", seed=0, perf_m=m, tag=f"m{m}"))

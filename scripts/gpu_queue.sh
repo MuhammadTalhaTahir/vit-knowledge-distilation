@@ -18,6 +18,7 @@ lane_cifar() { fetch cifar100; grid cifar100 students --seeds 1 2; grid cifar100
 lane_cifar_b() { fetch cifar100; grid cifar100 ablations; grid cifar100 students --seeds 2; echo LANE_DONE; }
 lane_derma() { fetch dermamnist; grid dermamnist tas; grid dermamnist students --seeds 0 1 2; echo LANE_DONE; }
 lane_chest() { fetch chestmnist; grid chestmnist teacher; grid chestmnist tas; grid chestmnist students --seeds 0 1; echo LANE_DONE; }
+lane_retina() { fetch retinamnist; grid retinamnist tas --img 64; grid retinamnist students --seeds 0 1 2 --img 64; echo LANE_DONE; }
 lane_tiny()  { fetch tinyimagenet; grid tinyimagenet teacher; grid tinyimagenet tas; grid tinyimagenet students --seeds 0 1; echo LANE_DONE; }
 
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
@@ -25,7 +26,7 @@ echo "[queue] GPU=$GPU  $(date -u)"
 [ -f "$D/results/bench/attention_gpu_${GPU}.json" ] || \
   python -m vitkd.bench_attention --out "$D/results/bench/attention_gpu_${GPU}.json" > "$L/bench.log" 2>&1
 
-for ln in cifar cifar_b derma chest tiny; do
+for ln in cifar cifar_b derma chest tiny retina; do
   ( lane_$ln ) > "$L/$ln.log" 2>&1 &
   echo "[queue] lane $ln pid $!"
 done

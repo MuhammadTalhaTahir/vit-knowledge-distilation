@@ -13,6 +13,7 @@ stage of progressive KD (teacher -> TA -> student).
 from __future__ import annotations
 
 import argparse
+import os
 import time
 
 import numpy as np
@@ -100,6 +101,12 @@ def main(argv=None):
     if res_path.exists():
         print(f"[train] {name} done"); return res_path
     wdir.mkdir(parents=True, exist_ok=True)
+    # run lock: lets several queue lanes share one run list without training a run twice.
+    # A lock not refreshed for 20 min is stale (e.g. after a Colab disconnect) and is taken over.
+    lock = wdir / "LOCK"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 1200:
+        print(f"[train] {name} running in another lane, skipping"); return None
+    lock.write_text(str(os.getpid()))
 
     # ---------------- data & targets (all GPU resident) ----------------- #
     views = C.load_views(a.dataset)
@@ -148,6 +155,7 @@ def main(argv=None):
     print(f"[train] {name}: params {count_params(model)/1e6:.2f}M, N={N} V={V}, {epochs} ep x {spe} steps", flush=True)
     step = start_ep * spe
     for ep in range(start_ep, epochs):
+        lock.touch()
         model.train()
         t0 = time.time()
         perm = torch.randperm(N, device=dev)
@@ -236,6 +244,7 @@ def main(argv=None):
     np.save(rdir / "test_logits.npy", np.load(wdir / "test_logits.npy").astype(np.float16))
     res["efficiency"] = profile(model, img, meta["ch"], dev)
     C.save_json(res, res_path)
+    lock.unlink(missing_ok=True)
     if ck_path.exists():
         ck_path.unlink()
     print(f"[train] {name} test: {res['test']}", flush=True)

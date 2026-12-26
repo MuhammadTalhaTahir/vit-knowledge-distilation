@@ -14,6 +14,8 @@ fetch() { [ -f "/content/data/$1/meta.json" ] || rsync -a "$D/data/$1" /content/
 grid() { python -m vitkd.grid --dataset "$1" --stage "$2" "${@:3}" || echo "GRID_FAIL $*"; }
 
 lane_cifar() { fetch cifar100; grid cifar100 students --seeds 1 2; grid cifar100 ablations; echo LANE_DONE; }
+# extra lane (work-sharing via run locks): ablations first, then seed 2
+lane_cifar_b() { fetch cifar100; grid cifar100 ablations; grid cifar100 students --seeds 2; echo LANE_DONE; }
 lane_derma() { fetch dermamnist; grid dermamnist tas; grid dermamnist students --seeds 0 1 2; echo LANE_DONE; }
 lane_chest() { fetch chestmnist; grid chestmnist teacher; grid chestmnist tas; grid chestmnist students --seeds 0 1; echo LANE_DONE; }
 lane_tiny()  { fetch tinyimagenet; grid tinyimagenet teacher; grid tinyimagenet tas; grid tinyimagenet students --seeds 0 1; echo LANE_DONE; }
@@ -23,7 +25,7 @@ echo "[queue] GPU=$GPU  $(date -u)"
 [ -f "$D/results/bench/attention_gpu_${GPU}.json" ] || \
   python -m vitkd.bench_attention --out "$D/results/bench/attention_gpu_${GPU}.json" > "$L/bench.log" 2>&1
 
-for ln in cifar derma chest tiny; do
+for ln in cifar cifar_b derma chest tiny; do
   ( lane_$ln ) > "$L/$ln.log" 2>&1 &
   echo "[queue] lane $ln pid $!"
 done

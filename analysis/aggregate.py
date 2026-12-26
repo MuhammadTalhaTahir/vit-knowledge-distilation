@@ -166,10 +166,10 @@ def main():
             ma = sub.query(A).set_index("seed")[pm]
             mb = sub.query(B).set_index("seed")[pm]
             seeds = sorted(set(ma.index) & set(mb.index))
-            if len(seeds) < 2:
+            if not seeds:
                 return
             da, db = ma.loc[seeds].values, mb.loc[seeds].values
-            t, p = stats.ttest_rel(da, db)
+            t, p = stats.ttest_rel(da, db) if len(seeds) >= 2 else (np.nan, np.nan)
             rec = dict(dataset=ds, comparison=name, A=A, B=B, n=len(seeds), mean_A=da.mean(), mean_B=db.mean(),
                        diff=(da - db).mean(), t=t, p_ttest=p)
             # McNemar pooled over seeds using saved test logits
@@ -208,9 +208,13 @@ def main():
     if tests:
         st = pd.DataFrame(tests)
         st["p_holm"] = np.nan
+        st["p_mcnemar_holm"] = np.nan
+        if "p_mcnemar" not in st:
+            st["p_mcnemar"] = np.nan
         for ds in st.dataset.unique():
             m = st.dataset == ds
             st.loc[m, "p_holm"] = holm(st.loc[m, "p_ttest"].fillna(1).values)
+            st.loc[m, "p_mcnemar_holm"] = holm(st.loc[m, "p_mcnemar"].fillna(1).values)
         st.to_csv(out / "stats.csv", index=False)
     print(f"[aggregate] {len(df)} runs, {len(teachers)} teachers -> {out}")
 

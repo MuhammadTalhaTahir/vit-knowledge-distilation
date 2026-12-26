@@ -1,0 +1,153 @@
+{
+  "info": {
+    "device": "Tesla T4",
+    "threads": 1,
+    "torch": "2.14.1+cu130"
+  },
+  "rows": [
+    {
+      "tokens": 64,
+      "attn": "std",
+      "batch": 1,
+      "gflops": 0.365733888,
+      "lat_ms": 3.0064990520477295,
+      "lat_std": 0.15761110186576843,
+      "peak_mem_mb_b32": 17.408203125
+    },
+    {
+      "tokens": 64,
+      "attn": "naive",
+      "batch": 1,
+      "gflops": 0.365733888,
+      "lat_ms": 4.275965690612793,
+      "lat_std": 0.264782190322876,
+      "peak_mem_mb_b32": 17.408203125
+    },
+    {
+      "tokens": 64,
+      "attn": "lin",
+      "batch": 1,
+      "gflops": 0.384603648,
+      "lat_ms": 4.966973781585693,
+      "lat_std": 0.9982895851135254,
+      "peak_mem_mb_b32": 17.5078125
+    },
+    {
+      "tokens": 64,
+      "attn": "perf",
+      "batch": 1,
+      "gflops": 0.384753408,
+      "lat_ms": 8.632172584533691,
+      "lat_std": 0.7709786891937256,
+      "peak_mem_mb_b32": 24.4306640625
+    },
+    {
+      "tokens": 256,
+      "attn": "std",
+      "batch": 1,
+      "gflops": 1.673373696,
+      "lat_ms": 3.4200611114501953,
+      "lat_std": 0.7648441791534424,
+      "peak_mem_mb_b32": 54.533203125
+    },
+    {
+      "tokens": 256,
+      "attn": "naive",
+      "batch": 1,
+      "gflops": 1.673373696,
+      "lat_ms": 4.661782741546631,
+      "lat_std": 0.3497808277606964,
+      "peak_mem_mb_b32": 75.4033203125
+    },
+    {
+      "tokens": 256,
+      "attn": "lin",
+      "batch": 1,
+      "gflops": 1.520604672,
+      "lat_ms": 4.4569315910339355,
+      "lat_std": 0.35129067301750183,
+      "peak_mem_mb_b32": 54.9140625
+    },
+    {
+      "tokens": 256,
+      "attn": "perf",
+      "batch": 1,
+      "gflops": 1.5211968,
+      "lat_ms": 8.74825668334961,
+      "lat_std": 1.2497713565826416,
+      "peak_mem_mb_b32": 74.3447265625
+    },
+    {
+      "tokens": 1024,
+      "attn": "std",
+      "batch": 1,
+      "gflops": 10.301319168,
+      "lat_ms": 3.3472399711608887,
+      "lat_std": 0.0309329554438591,
+      "peak_mem_mb_b32": 203.033203125
+    },
+    {
+      "tokens": 1024,
+      "attn": "naive",
+      "batch": 1,
+      "gflops": 10.301319168,
+      "lat_ms": 4.481637477874756,
+      "lat_std": 0.9279180765151978,
+      "peak_mem_mb_b32": 719.7470703125
+    },
+    {
+      "tokens": 1024,
+      "attn": "lin",
+      "batch": 1,
+      "gflops": 6.064608768,
+      "lat_ms": 4.449630260467529,
+      "lat_std": 0.296781450510025,
+      "peak_mem_mb_b32": 204.5390625
+    },
+    {
+      "tokens": 1024,
+      "attn": "perf",
+      "batch": 1,
+      "gflops": 6.066970368,
+      "lat_ms": 8.443787574768066,
+      "lat_std": 0.6511838436126709,
+      "peak_mem_mb_b32": 277.1494140625
+    },
+    {
+      "tokens": 4096,
+      "attn": "std",
+      "batch": 1,
+      "gflops": 99.171280896,
+      "lat_ms": 9.784038543701172,
+      "lat_std": 0.2526787221431732,
+      "peak_mem_mb_b32": 797.033203125
+    },
+    {
+      "tokens": 4096,
+      "attn": "naive",
+      "batch": 1,
+      "gflops": 99.171280896,
+      "lat_ms": 41.530391693115234,
+      "lat_std": 0.288904070854187,
+      "error": "CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 5.12 GiB is free. Inclu"
+    },
+    {
+      "tokens": 4096,
+      "attn": "lin",
+      "batch": 1,
+      "gflops": 24.240625152,
+      "lat_ms": 6.4218244552612305,
+      "lat_std": 0.91120845079422,
+      "peak_mem_mb_b32": 803.0390625
+    },
+    {
+      "tokens": 4096,
+      "attn": "perf",
+      "batch": 1,
+      "gflops": 24.25006464,
+      "lat_ms": 10.618156433105469,
+      "lat_std": 2.7967870235443115,
+      "peak_mem_mb_b32": 1088.75048828125
+    }
+  ]
+}

@@ -23,6 +23,23 @@ COL = {"std": "#0072B2", "lin": "#E69F00", "perf": "#009E73", "naive": "#CC79A7"
 MARK = {"none": "o", "direct": "s", "progressive": "^"}
 
 
+def _plain_log(ax, axis="y"):
+    """Log axis with plain-number tick labels (no 4x10^1 style minor labels)."""
+    from matplotlib.ticker import NullFormatter, FuncFormatter
+    fmt = FuncFormatter(lambda v, _: f"{v:g}")
+    a = ax.yaxis if axis == "y" else ax.xaxis
+    a.set_major_formatter(fmt); a.set_minor_formatter(NullFormatter())
+
+
+def _legend_handles():
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], ls="", marker="o", color=COL[a], label=ATTN_NAME[a]) for a in ["std", "lin", "perf"]]
+    h += [Line2D([], [], ls="", marker=MARK[k], color="grey", label=lab)
+          for k, lab in [("none", "CE"), ("direct", "direct KD"), ("progressive", "progressive KD")]]
+    h += [Line2D([], [], ls="", marker="*", ms=9, color="crimson", label="teacher")]
+    return h
+
+
 def fig_attention_scaling(results, out):
     files = sorted(Path(results, "bench").glob("attention_*.json"))
     if not files:
@@ -35,7 +52,8 @@ def fig_attention_scaling(results, out):
                           ("lin", "Linformer k=64"), ("perf", "Performer m=64")]:
             s = df[(df.attn == attn) & df.lat_ms.notna()]
             ax.plot(s.tokens, s.lat_ms, marker="o", ms=3, color=COL[attn], label=lab)
-        ax.set_xscale("log", base=2); ax.set_yscale("log")
+        ax.set_xscale("log", base=2); ax.set_yscale("log"); _plain_log(ax, "y")
+        ax.set_xticks([64, 256, 1024, 4096]); ax.set_xticklabels(["64", "256", "1024", "4096"])
         ax.set_xlabel("tokens n"); ax.set_ylabel("latency (ms, batch 1)")
         ax.set_title(d["info"]["device"], fontsize=8)
     axes[0][0].legend(fontsize=7, frameon=False)
@@ -96,7 +114,10 @@ def fig_pareto(summ, teachers, out, xkey="params_m_mean", xlabel="parameters (M,
         if ds in teachers and xkey == "params_m_mean":
             t = teachers[ds]
             ax.scatter(t["efficiency"]["params_m"], t["test"][pm], marker="*", s=60, color="crimson", label="teacher")
-        ax.set_xscale("log"); ax.set_title(DS_NAME[ds]); ax.set_xlabel(xlabel); ax.set_ylabel(pm)
+        ax.set_xscale("log"); _plain_log(ax, "x")
+        ax.set_title(DS_NAME[ds]); ax.set_xlabel(xlabel); ax.set_ylabel(pm)
+    fig.legend(handles=_legend_handles(), loc="upper center", ncol=7, frameon=False,
+               bbox_to_anchor=(0.5, 1.1), fontsize=7, handletextpad=0.2, columnspacing=0.8)
     fig.savefig(out / f"{fname}.pdf"); fig.savefig(out / f"{fname}.png"); plt.close(fig)
 
 

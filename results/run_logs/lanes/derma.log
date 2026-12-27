@@ -1,0 +1,128 @@
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size ta --attn std --mode kd --source teacher --seed 0
+[train] ta-std-kd-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size ta --attn std --mode kd_feat --source teacher --seed 0
+[train] ta-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.cache --dataset dermamnist --source ta-std-kd-from_teacher-seed0
+[cache] dermamnist/ta-std-kd-from_teacher-seed0 exists
+$ /usr/bin/python3 -m vitkd.cache --dataset dermamnist --source ta-std-kd_feat-from_teacher-seed0
+[cache] dermamnist/ta-std-kd_feat-from_teacher-seed0 exists
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 0
+[train] s-std-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 0
+[train] s-std-kd-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 0
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-std-kd-from_TA_kd-seed0: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-std-kd-from_TA_kd-seed0] {'epoch': 0, 'lr': 0.0002, 'time_s': 2.4593942165374756, 'l_task': 1.2080060243606567, 'l_kd': 0.6880055665969849, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 1, 'lr': 0.0004, 'time_s': 3.541736364364624, 'l_task': 0.9304434657096863, 'l_kd': 0.4357770085334778, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 4.652631998062134, 'l_task': 0.8592878580093384, 'l_kd': 0.3662051260471344, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 3, 'lr': 0.0008, 'time_s': 5.7247419357299805, 'l_task': 0.8191011548042297, 'l_kd': 0.325181245803833, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 4, 'lr': 0.001, 'time_s': 6.835785388946533, 'l_task': 0.7872310280799866, 'l_kd': 0.28946471214294434, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 74.27716849451646}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 7.895553112030029, 'l_task': 0.7810752391815186, 'l_kd': 0.27311474084854126, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 9.040993928909302, 'l_task': 0.7435814142227173, 'l_kd': 0.24456363916397095, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 10.095927953720093, 'l_task': 0.7253389954566956, 'l_kd': 0.21257968246936798, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 11.165854215621948, 'l_task': 0.7209449410438538, 'l_kd': 0.21050770580768585, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 12.285228490829468, 'l_task': 0.7135486602783203, 'l_kd': 0.19744780659675598, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.5702891326022}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 13.366592645645142, 'l_task': 0.6975716948509216, 'l_kd': 0.19278621673583984, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 14.484391212463379, 'l_task': 0.7086798548698425, 'l_kd': 0.19289378821849823, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 15.626890420913696, 'l_task': 0.6826132535934448, 'l_kd': 0.1758090704679489, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 16.76989722251892, 'l_task': 0.6786488890647888, 'l_kd': 0.17372839152812958, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 17.82093906402588, 'l_task': 0.6708524823188782, 'l_kd': 0.1617879569530487, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.1655034895314}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 18.944705963134766, 'l_task': 0.6627705097198486, 'l_kd': 0.15285462141036987, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 20.013444900512695, 'l_task': 0.6584669947624207, 'l_kd': 0.15620635449886322, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 21.057207584381104, 'l_task': 0.6440905928611755, 'l_kd': 0.14747591316699982, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 22.248789310455322, 'l_task': 0.6409574747085571, 'l_kd': 0.13816726207733154, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 23.76483964920044, 'l_task': 0.6282816529273987, 'l_kd': 0.12646134197711945, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.46460618145564}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 25.486204385757446, 'l_task': 0.6305254697799683, 'l_kd': 0.12670046091079712, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 27.196731328964233, 'l_task': 0.6173034310340881, 'l_kd': 0.12042617052793503, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 28.826865434646606, 'l_task': 0.62028968334198, 'l_kd': 0.12338703125715256, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 30.539991855621338, 'l_task': 0.6159578561782837, 'l_kd': 0.12133435904979706, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 32.235968351364136, 'l_task': 0.6002504825592041, 'l_kd': 0.10585746169090271, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.76370887337985}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 33.95154595375061, 'l_task': 0.5890024900436401, 'l_kd': 0.10218394547700882, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 35.59990048408508, 'l_task': 0.5885059237480164, 'l_kd': 0.1046387255191803, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 37.22879099845886, 'l_task': 0.5774147510528564, 'l_kd': 0.0935320258140564, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 38.92046594619751, 'l_task': 0.5752179622650146, 'l_kd': 0.08951344341039658, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 40.57186555862427, 'l_task': 0.5743638277053833, 'l_kd': 0.09278660267591476, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.96610169491525}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 42.32128834724426, 'l_task': 0.5625790357589722, 'l_kd': 0.08681949228048325, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 44.035714626312256, 'l_task': 0.5566213726997375, 'l_kd': 0.08081064373254776, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 45.69676089286804, 'l_task': 0.5547105073928833, 'l_kd': 0.0769617110490799, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 47.388296365737915, 'l_task': 0.5480989813804626, 'l_kd': 0.0787346139550209, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 49.000213623046875, 'l_task': 0.5336357355117798, 'l_kd': 0.07142306864261627, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.06281156530409}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 50.6396164894104, 'l_task': 0.5292847156524658, 'l_kd': 0.06892767548561096, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 52.29375195503235, 'l_task': 0.5245025753974915, 'l_kd': 0.06702414900064468, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 54.01741862297058, 'l_task': 0.5233941078186035, 'l_kd': 0.0666075125336647, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 55.7186975479126, 'l_task': 0.5194348692893982, 'l_kd': 0.06441692262887955, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 57.454744815826416, 'l_task': 0.5114163160324097, 'l_kd': 0.062240056693553925, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.46161515453639}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 59.645126819610596, 'l_task': 0.5085669755935669, 'l_kd': 0.058002494275569916, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 62.01539492607117, 'l_task': 0.5072157382965088, 'l_kd': 0.05789147689938545, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 64.3638060092926, 'l_task': 0.5032835602760315, 'l_kd': 0.05645841360092163, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 66.0934534072876, 'l_task': 0.5009779334068298, 'l_kd': 0.05807928740978241, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 68.53887224197388, 'l_task': 0.5013900995254517, 'l_kd': 0.055081382393836975, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.66101694915254}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 70.94539403915405, 'l_task': 0.4981631338596344, 'l_kd': 0.056006595492362976, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 73.3691074848175, 'l_task': 0.497926265001297, 'l_kd': 0.053865302354097366, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 75.7336802482605, 'l_task': 0.49848225712776184, 'l_kd': 0.054242730140686035, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 78.04635214805603, 'l_task': 0.495126873254776, 'l_kd': 0.054601170122623444, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed0] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 81.15282320976257, 'l_task': 0.5028666257858276, 'l_kd': 0.05309763550758362, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.26221335992024}
+[train] s-std-kd-from_TA_kd-seed0 test: {'top1': 78.70324189526184, 'top5': 99.05236907730674, 'macro_precision': 63.41745637794768, 'macro_recall': 58.477414335266076, 'macro_f1': 59.96787115111576, 'balanced_acc': 58.477414335266076, 'nll': 0.6454191036154355, 'ece': 6.141799926033445, 'brier': 0.3009755669774058, 'auroc': 93.36782370240051}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 0
+[train] s-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-std-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 0
+[train] s-lin-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 0
+[train] s-lin-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-lin-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 0
+[train] s-perf-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 0
+[train] s-perf-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-perf-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 1
+[train] s-std-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 1
+[train] s-std-kd-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 1
+[train] s-std-kd-from_TA_kd-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 1
+[train] s-std-kd_feat-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-std-kd_feat-from_TA_kd_feat-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 1
+[train] s-lin-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 1
+[train] s-lin-kd_feat-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-lin-kd_feat-from_TA_kd_feat-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 1
+[train] s-perf-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 1
+[train] s-perf-kd_feat-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-perf-kd_feat-from_TA_kd_feat-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 2
+[train] s-std-ce-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 2
+[train] s-std-kd-from_teacher-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 2
+[train] s-std-kd-from_TA_kd-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 2
+[train] s-std-kd_feat-from_teacher-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+[train] s-std-kd_feat-from_TA_kd_feat-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 2
+[train] s-lin-ce-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 2
+[train] s-lin-kd_feat-from_teacher-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+[train] s-lin-kd_feat-from_TA_kd_feat-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 2
+[train] s-perf-ce-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 2
+[train] s-perf-kd_feat-from_teacher-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+[train] s-perf-kd_feat-from_TA_kd_feat-seed2 done
+LANE_DONE

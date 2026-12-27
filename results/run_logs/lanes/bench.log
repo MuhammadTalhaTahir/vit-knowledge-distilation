@@ -1,0 +1,16 @@
+{'tokens': 64, 'attn': 'std', 'batch': 1, 'gflops': 0.365733888, 'lat_ms': 3.295544385910034, 'lat_std': 0.08922713994979858, 'peak_mem_mb_b32': 17.408203125}
+{'tokens': 64, 'attn': 'naive', 'batch': 1, 'gflops': 0.365733888, 'lat_ms': 4.612003326416016, 'lat_std': 0.06074173375964165, 'peak_mem_mb_b32': 17.408203125}
+{'tokens': 64, 'attn': 'lin', 'batch': 1, 'gflops': 0.384603648, 'lat_ms': 4.8729329109191895, 'lat_std': 0.24853484332561493, 'peak_mem_mb_b32': 17.5078125}
+{'tokens': 64, 'attn': 'perf', 'batch': 1, 'gflops': 0.384753408, 'lat_ms': 9.074777603149414, 'lat_std': 0.37888115644454956, 'peak_mem_mb_b32': 24.4306640625}
+{'tokens': 256, 'attn': 'std', 'batch': 1, 'gflops': 1.673373696, 'lat_ms': 3.419802665710449, 'lat_std': 0.19821201264858246, 'peak_mem_mb_b32': 54.533203125}
+{'tokens': 256, 'attn': 'naive', 'batch': 1, 'gflops': 1.673373696, 'lat_ms': 4.6356306076049805, 'lat_std': 0.07347425073385239, 'peak_mem_mb_b32': 75.4033203125}
+{'tokens': 256, 'attn': 'lin', 'batch': 1, 'gflops': 1.520604672, 'lat_ms': 4.846127510070801, 'lat_std': 0.055557433515787125, 'peak_mem_mb_b32': 54.9140625}
+{'tokens': 256, 'attn': 'perf', 'batch': 1, 'gflops': 1.5211968, 'lat_ms': 9.01415729522705, 'lat_std': 0.25841522216796875, 'peak_mem_mb_b32': 74.3447265625}
+{'tokens': 1024, 'attn': 'std', 'batch': 1, 'gflops': 10.301319168, 'lat_ms': 3.28658390045166, 'lat_std': 0.11877218633890152, 'peak_mem_mb_b32': 203.033203125}
+{'tokens': 1024, 'attn': 'naive', 'batch': 1, 'gflops': 10.301319168, 'lat_ms': 4.720950126647949, 'lat_std': 0.38103169202804565, 'peak_mem_mb_b32': 719.7470703125}
+{'tokens': 1024, 'attn': 'lin', 'batch': 1, 'gflops': 6.064608768, 'lat_ms': 4.822902679443359, 'lat_std': 0.07238218188285828, 'peak_mem_mb_b32': 204.5390625}
+{'tokens': 1024, 'attn': 'perf', 'batch': 1, 'gflops': 6.066970368, 'lat_ms': 9.388602256774902, 'lat_std': 0.5778267979621887, 'peak_mem_mb_b32': 277.1494140625}
+{'tokens': 4096, 'attn': 'std', 'batch': 1, 'gflops': 99.171280896, 'lat_ms': 3.4647958278656006, 'lat_std': 0.05518026649951935, 'peak_mem_mb_b32': 797.033203125}
+{'tokens': 4096, 'attn': 'naive', 'batch': 1, 'gflops': 99.171280896, 'lat_ms': 8.902599334716797, 'lat_std': 0.04610486328601837, 'peak_mem_mb_b32': 9778.12158203125}
+{'tokens': 4096, 'attn': 'lin', 'batch': 1, 'gflops': 24.240625152, 'lat_ms': 5.09743595123291, 'lat_std': 0.09611599147319794, 'peak_mem_mb_b32': 803.0390625}
+{'tokens': 4096, 'attn': 'perf', 'batch': 1, 'gflops': 24.25006464, 'lat_ms': 9.698599815368652, 'lat_std': 0.2100033462047577, 'peak_mem_mb_b32': 1088.75048828125}

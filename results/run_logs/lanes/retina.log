@@ -1,0 +1,75 @@
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size ta --attn std --mode kd --source teacher --seed 0 --img 64
+[train] ta-std-kd-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size ta --attn std --mode kd_feat --source teacher --seed 0 --img 64
+[train] ta-std-kd_feat-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.cache --dataset retinamnist --source ta-std-kd-from_teacher-img64-seed0
+[cache] retinamnist/ta-std-kd-from_teacher-img64-seed0 exists
+$ /usr/bin/python3 -m vitkd.cache --dataset retinamnist --source ta-std-kd_feat-from_teacher-img64-seed0
+[cache] retinamnist/ta-std-kd_feat-from_teacher-img64-seed0 exists
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode ce --seed 0 --img 64
+[train] s-std-ce-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 0 --img 64
+[train] s-std-kd-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-img64-seed0 --seed 0 --img 64
+[train] s-std-kd-from_TA_kd-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 0 --img 64
+[train] s-std-kd_feat-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 0 --img 64
+[train] s-std-kd_feat-from_TA_kd_feat-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode ce --seed 0 --img 64
+[train] s-lin-ce-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 0 --img 64
+[train] s-lin-kd_feat-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 0 --img 64
+[train] s-lin-kd_feat-from_TA_kd_feat-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode ce --seed 0 --img 64
+[train] s-perf-ce-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 0 --img 64
+[train] s-perf-kd_feat-from_teacher-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 0 --img 64
+[train] s-perf-kd_feat-from_TA_kd_feat-img64-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode ce --seed 1 --img 64
+[train] s-std-ce-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 1 --img 64
+[train] s-std-kd-from_teacher-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-img64-seed0 --seed 1 --img 64
+[train] s-std-kd-from_TA_kd-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 1 --img 64
+[train] s-std-kd_feat-from_teacher-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 1 --img 64
+[train] s-std-kd_feat-from_TA_kd_feat-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode ce --seed 1 --img 64
+[train] s-lin-ce-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 1 --img 64
+[train] s-lin-kd_feat-from_teacher-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 1 --img 64
+[train] s-lin-kd_feat-from_TA_kd_feat-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode ce --seed 1 --img 64
+[train] s-perf-ce-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 1 --img 64
+[train] s-perf-kd_feat-from_teacher-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 1 --img 64
+[train] s-perf-kd_feat-from_TA_kd_feat-img64-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode ce --seed 2 --img 64
+[train] s-std-ce-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 2 --img 64
+[train] s-std-kd-from_teacher-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-img64-seed0 --seed 2 --img 64
+[train] s-std-kd-from_TA_kd-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 2 --img 64
+[train] s-std-kd_feat-from_teacher-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 2 --img 64
+[train] s-std-kd_feat-from_TA_kd_feat-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode ce --seed 2 --img 64
+[train] s-lin-ce-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 2 --img 64
+[train] s-lin-kd_feat-from_teacher-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 2 --img 64
+[train] s-lin-kd_feat-from_TA_kd_feat-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode ce --seed 2 --img 64
+[train] s-perf-ce-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 2 --img 64
+[train] s-perf-kd_feat-from_teacher-img64-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset retinamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-img64-seed0 --seed 2 --img 64
+[train] s-perf-kd_feat-from_TA_kd_feat-img64-seed2 done
+LANE_DONE

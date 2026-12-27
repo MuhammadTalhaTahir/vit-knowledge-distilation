@@ -1,0 +1,102 @@
+$ /usr/bin/python3 -m vitkd.teacher --dataset chestmnist
+[teacher] done already
+$ /usr/bin/python3 -m vitkd.cache --dataset chestmnist --source teacher
+[cache] chestmnist/teacher exists
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size ta --attn std --mode kd --source teacher --seed 0
+[train] ta-std-kd-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size ta --attn std --mode kd_feat --source teacher --seed 0
+[train] ta-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.cache --dataset chestmnist --source ta-std-kd-from_teacher-seed0
+[cache] chestmnist/ta-std-kd-from_teacher-seed0 exists
+$ /usr/bin/python3 -m vitkd.cache --dataset chestmnist --source ta-std-kd_feat-from_teacher-seed0
+[cache] chestmnist/ta-std-kd_feat-from_teacher-seed0 exists
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode ce --seed 0
+[train] s-std-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd --source teacher --seed 0
+[train] s-std-kd-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 0
+[train] s-std-kd-from_TA_kd-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 0
+[train] s-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-std-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode ce --seed 0
+[train] s-lin-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 0
+[train] s-lin-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-lin-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode ce --seed 0
+[train] s-perf-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 0
+[train] s-perf-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-perf-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode ce --seed 1
+[train] s-std-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd --source teacher --seed 1
+[train] s-std-kd-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 1
+[train] s-std-kd-from_TA_kd-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 1
+[train] s-std-kd_feat-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-std-kd_feat-from_TA_kd_feat-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode ce --seed 1
+[train] s-lin-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 1
+[train] s-lin-kd_feat-from_teacher-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-lin-kd_feat-from_TA_kd_feat-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode ce --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] resumed s-perf-ce-seed1 at epoch 10
+[train] s-perf-ce-seed1: params 2.70M, N=78468 V=2, 15 ep x 306 steps
+[s-perf-ce-seed1] {'epoch': 10, 'lr': 0.00034597979202584075, 'time_s': 353.2511794567108, 'l_task': 0.17340144515037537, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 11, 'lr': 0.00020652282308732117, 'time_s': 384.12820410728455, 'l_task': 0.17266587913036346, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 12, 'lr': 9.579344500074155e-05, 'time_s': 411.32610511779785, 'l_task': 0.1720641404390335, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 13, 'lr': 2.4630620790158763e-05, 'time_s': 442.08459854125977, 'l_task': 0.1715531200170517, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 14, 'lr': 2.635098555470172e-10, 'time_s': 474.49536538124084, 'l_task': 0.17101813852787018, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 69.41255770807489}
+[train] s-perf-ce-seed1 test: {'auroc': 69.12682651162353, 'map': 10.138064621531685, 'acc': 94.74307620788251, 'macro_f1': 0.0, 'sensitivity': 0.0, 'specificity': 100.0, 'per_label_auroc': [69.96923384097857, 69.08936988265259, 76.52395290822938, 65.38458364723503, 59.10774295671055, 56.070524106692396, 68.47115445134297, 64.9479022541071, 75.615155349229, 83.64401831484915, 62.91038357548078, 69.63259706056621, 62.9076629681826, 83.50128984647317]}
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-kd_feat-from_teacher-seed1: params 2.70M, N=78468 V=2, 15 ep x 306 steps
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 32.81227493286133, 'l_task': 0.27314648032188416, 'l_kd': 9.76067066192627, 'l_feat': 0.5015614032745361, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 63.20075607299805, 'l_task': 0.18305543065071106, 'l_kd': 9.229815483093262, 'l_feat': 0.05507440119981766, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 93.36461448669434, 'l_task': 0.1761903166770935, 'l_kd': 9.199642181396484, 'l_feat': 0.047280214726924896, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 123.79977512359619, 'l_task': 0.1753835827112198, 'l_kd': 9.195788383483887, 'l_feat': 0.04476737976074219, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 154.08152627944946, 'l_task': 0.17518781125545502, 'l_kd': 9.196404457092285, 'l_feat': 0.04335223510861397, 'l_at': 0.0, 'val_primary': 70.46246702611239}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 5, 'lr': 0.0009756866358597818, 'time_s': 184.4361867904663, 'l_task': 0.17349925637245178, 'l_kd': 9.189250946044922, 'l_feat': 0.04015533998608589, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 6, 'lr': 0.0009048100130077863, 'time_s': 211.41944098472595, 'l_task': 0.17079764604568481, 'l_kd': 9.179137229919434, 'l_feat': 0.036492131650447845, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 7, 'lr': 0.0007943077656053803, 'time_s': 242.94180059432983, 'l_task': 0.1672184020280838, 'l_kd': 9.165696144104004, 'l_feat': 0.032788656651973724, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 8, 'lr': 0.0006549966235427409, 'time_s': 274.53800344467163, 'l_task': 0.16496604681015015, 'l_kd': 9.157734870910645, 'l_feat': 0.030698010697960854, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 9, 'lr': 0.0005005133320427609, 'time_s': 306.06404542922974, 'l_task': 0.16388607025146484, 'l_kd': 9.155133247375488, 'l_feat': 0.029272887855768204, 'l_at': 0.0, 'val_primary': 75.78203607939561}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 10, 'lr': 0.00034597979202584075, 'time_s': 336.89397287368774, 'l_task': 0.1623801290988922, 'l_kd': 9.149105072021484, 'l_feat': 0.02739696204662323, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 11, 'lr': 0.00020652282308732117, 'time_s': 365.5058252811432, 'l_task': 0.16057255864143372, 'l_kd': 9.14417839050293, 'l_feat': 0.025724973529577255, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 12, 'lr': 9.579344500074155e-05, 'time_s': 396.9806272983551, 'l_task': 0.1595386564731598, 'l_kd': 9.14146614074707, 'l_feat': 0.024780817329883575, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 13, 'lr': 2.4630620790158763e-05, 'time_s': 428.74933075904846, 'l_task': 0.16050679981708527, 'l_kd': 9.1434907913208, 'l_feat': 0.025087974965572357, 'l_at': 0.0}
+[s-perf-kd_feat-from_teacher-seed1] {'epoch': 14, 'lr': 2.635098555470172e-10, 'time_s': 460.473934173584, 'l_task': 0.15959061682224274, 'l_kd': 9.140310287475586, 'l_feat': 0.024403149262070656, 'l_at': 0.0, 'val_primary': 77.31526760396432}
+[train] s-perf-kd_feat-from_teacher-seed1 test: {'auroc': 77.23495036915403, 'map': 15.870191734777714, 'acc': 94.81153402831288, 'macro_f1': 3.00599602276585, 'sensitivity': 1.9301528897515015, 'specificity': 99.84317259478689, 'per_label_auroc': [76.23973446185599, 87.44395618497725, 84.3526444385178, 67.69932740939551, 73.76722855520886, 66.26075283419661, 69.00506161570229, 80.78204355122713, 78.35796825422776, 87.38377833930414, 79.93757861144896, 74.3790068766019, 71.62407690154609, 84.05614713394624]}
+$ /usr/bin/python3 -m vitkd.train --dataset chestmnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-kd_feat-from_TA_kd_feat-seed1: params 2.70M, N=78468 V=2, 15 ep x 306 steps
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 34.43312644958496, 'l_task': 0.2720978856086731, 'l_kd': 9.75367259979248, 'l_feat': 0.5127478837966919, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 66.11051726341248, 'l_task': 0.1775008589029312, 'l_kd': 9.20586109161377, 'l_feat': 0.14075182378292084, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 97.3373613357544, 'l_task': 0.17150788009166718, 'l_kd': 9.181535720825195, 'l_feat': 0.10219458490610123, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 123.11304807662964, 'l_task': 0.1696578562259674, 'l_kd': 9.17442798614502, 'l_feat': 0.08835139125585556, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 151.94306254386902, 'l_task': 0.16722778975963593, 'l_kd': 9.166462898254395, 'l_feat': 0.07023689150810242, 'l_at': 0.0, 'val_primary': 74.79380756272977}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 5, 'lr': 0.0009756866358597818, 'time_s': 184.46298718452454, 'l_task': 0.16573601961135864, 'l_kd': 9.160943984985352, 'l_feat': 0.06207017973065376, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 6, 'lr': 0.0009048100130077863, 'time_s': 216.95859050750732, 'l_task': 0.16425663232803345, 'l_kd': 9.155499458312988, 'l_feat': 0.0531223826110363, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 7, 'lr': 0.0007943077656053803, 'time_s': 248.38625359535217, 'l_task': 0.1611112505197525, 'l_kd': 9.144315719604492, 'l_feat': 0.03756612539291382, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 8, 'lr': 0.0006549966235427409, 'time_s': 277.24032044410706, 'l_task': 0.15931110084056854, 'l_kd': 9.138954162597656, 'l_feat': 0.029474882408976555, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 9, 'lr': 0.0005005133320427609, 'time_s': 309.04436445236206, 'l_task': 0.1589929759502411, 'l_kd': 9.139150619506836, 'l_feat': 0.028306547552347183, 'l_at': 0.0, 'val_primary': 77.39707462813692}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 10, 'lr': 0.00034597979202584075, 'time_s': 336.1203989982605, 'l_task': 0.15811653435230255, 'l_kd': 9.135509490966797, 'l_feat': 0.023148946464061737, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 11, 'lr': 0.00020652282308732117, 'time_s': 366.97520637512207, 'l_task': 0.15719522535800934, 'l_kd': 9.133655548095703, 'l_feat': 0.01968277245759964, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 12, 'lr': 9.579344500074155e-05, 'time_s': 398.59685802459717, 'l_task': 0.15675054490566254, 'l_kd': 9.132122039794922, 'l_feat': 0.017989382147789, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 13, 'lr': 2.4630620790158763e-05, 'time_s': 430.32426929473877, 'l_task': 0.15771833062171936, 'l_kd': 9.13501262664795, 'l_feat': 0.021294906735420227, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 14, 'lr': 2.635098555470172e-10, 'time_s': 461.879789352417, 'l_task': 0.15684019029140472, 'l_kd': 9.132375717163086, 'l_feat': 0.018212679773569107, 'l_at': 0.0, 'val_primary': 78.03864187193108}
+[train] s-perf-kd_feat-from_TA_kd_feat-seed1 test: {'auroc': 78.1545174130258, 'map': 16.8776096419953, 'acc': 94.82586240933318, 'macro_f1': 3.7306884701171343, 'sensitivity': 2.4418176696256255, 'specificity': 99.82116259332575, 'per_label_auroc': [76.88389323799034, 88.54159245662714, 85.1112248834166, 68.15806050830314, 76.0353998069026, 67.36350038326583, 69.88955018991767, 82.08978327640587, 78.80126886555875, 87.58012196704294, 81.19229261004885, 74.59474083013359, 73.28443920556366, 84.63737556118424]}
+LANE_DONE

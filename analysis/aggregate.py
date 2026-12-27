@@ -212,9 +212,10 @@ def main():
         if "p_mcnemar" not in st:
             st["p_mcnemar"] = np.nan
         for ds in st.dataset.unique():
-            m = st.dataset == ds
-            st.loc[m, "p_holm"] = holm(st.loc[m, "p_ttest"].fillna(1).values)
-            st.loc[m, "p_mcnemar_holm"] = holm(st.loc[m, "p_mcnemar"].fillna(1).values)
+            for col, out_col in (("p_ttest", "p_holm"), ("p_mcnemar", "p_mcnemar_holm")):
+                m = (st.dataset == ds) & st[col].notna()   # NaN (e.g. multi-label McNemar) stays NaN
+                if m.any():
+                    st.loc[m, out_col] = holm(st.loc[m, col].values)
         st.to_csv(out / "stats.csv", index=False)
     print(f"[aggregate] {len(df)} runs, {len(teachers)} teachers -> {out}")
 

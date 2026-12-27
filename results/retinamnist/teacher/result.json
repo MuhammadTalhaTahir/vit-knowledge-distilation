@@ -1,0 +1,54 @@
+{
+  "dataset": "retinamnist",
+  "run": "teacher",
+  "model": "ViT-B/16",
+  "args": {
+    "dataset": "retinamnist",
+    "epochs": null,
+    "bs": 64,
+    "lr": 5e-05,
+    "wd": 0.05,
+    "ls": 0.1,
+    "seed": 0
+  },
+  "epochs": 20,
+  "train_time_s": 0.0,
+  "log": [],
+  "val": {
+    "top1": 71.66666666666667,
+    "top5": null,
+    "macro_precision": 63.43994708994709,
+    "macro_recall": 65.3915343915344,
+    "macro_f1": 64.16919665700154,
+    "balanced_acc": 65.3915343915344,
+    "nll": 0.8544566455078058,
+    "ece": 5.784627156156343,
+    "brier": 0.4094821922402376,
+    "auroc": 85.9673911392447,
+    "qwk": 0.7495542227265359
+  },
+  "test": {
+    "top1": 62.25000000000001,
+    "top5": null,
+    "macro_precision": 58.21649185704045,
+    "macro_recall": 51.212011641238206,
+    "macro_f1": 53.463376980618364,
+    "balanced_acc": 51.212011641238206,
+    "nll": 1.0163746790322223,
+    "ece": 12.48713237110953,
+    "brier": 0.5133633327960113,
+    "auroc": 83.68182558356523,
+    "qwk": 0.7240546387103185
+  },
+  "efficiency": {
+    "params_m": 85.802501,
+    "size_mb": 327.36793422698975,
+    "gflops": 35.126128128,
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_lat_b1_ms": 6.56123161315918,
+    "gpu_lat_b1_std": 0.056518178433179855,
+    "gpu_throughput_img_s": 3343.2740169058648,
+    "gpu_mem_infer_mb": 298.845703125,
+    "gpu_mem_train_mb": 2283.74169921875
+  }
+}

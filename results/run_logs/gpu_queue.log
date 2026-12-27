@@ -1,0 +1,20 @@
+[queue] GPU=NVIDIA_A100-SXM4-40GB  Sat Dec 26 03:58:23 PM UTC 2026
+[queue] lane cifar pid 1323
+[queue] lane derma pid 1324
+[queue] lane chest pid 1325
+[queue] lane tiny pid 1326
+[queue] GPU=NVIDIA_A100-SXM4-80GB  Sun Dec 27 01:35:26 AM UTC 2026
+[queue] lane cifar pid 2275
+[queue] lane cifar_b pid 2276
+[queue] lane derma pid 2277
+[queue] lane chest pid 2278
+[queue] lane tiny pid 2279
+[queue] lane retina pid 2280
+/content/vitkd-repo/vitkd/teacher.py:30: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  xb = torch.from_numpy(np.ascontiguousarray(x_u8[s:s + bs])).to(dev)
+[teacher] test: {'top1': 62.25000000000001, 'top5': None, 'macro_precision': 58.21649185704045, 'macro_recall': 51.212011641238206, 'macro_f1': 53.463376980618364, 'balanced_acc': 51.212011641238206, 'nll': 1.0163746790322223, 'ece': 12.48713237110953, 'brier': 0.5133633327960113, 'auroc': 83.68182558356523, 'qwk': 0.7240546387103185}
+[teacher] done already
+[teacher] done already
+[teacher] done already
+[teacher] done already
+QUEUE_DONE

@@ -1,0 +1,85 @@
+{
+  "dataset": "tinyimagenet",
+  "run": "teacher",
+  "model": "ViT-B/16",
+  "args": {
+    "dataset": "tinyimagenet",
+    "epochs": null,
+    "bs": 64,
+    "lr": 5e-05,
+    "wd": 0.05,
+    "ls": 0.1,
+    "seed": 0
+  },
+  "epochs": 2,
+  "train_time_s": 895.9714245796204,
+  "log": [
+    {
+      "epoch": 0,
+      "val": {
+        "top1": 87.44,
+        "top5": 97.19,
+        "macro_precision": 88.08068020286044,
+        "macro_recall": 87.44,
+        "macro_f1": 87.42549688968938,
+        "balanced_acc": 87.44,
+        "nll": 0.5756201703766372,
+        "ece": 7.949261311514097,
+        "brier": 0.19351616367277694,
+        "auroc": 99.77826030150754
+      },
+      "time_s": 441.9894742965698
+    },
+    {
+      "epoch": 1,
+      "val": {
+        "top1": 91.0,
+        "top5": 98.17,
+        "macro_precision": 91.16823475418485,
+        "macro_recall": 91.0,
+        "macro_f1": 90.99970948224936,
+        "balanced_acc": 91.0,
+        "nll": 0.4487377729848195,
+        "ece": 8.92069641078166,
+        "brier": 0.1432712411777595,
+        "auroc": 99.858408040201
+      },
+      "time_s": 895.2158727645874
+    }
+  ],
+  "val": {
+    "top1": 91.0,
+    "top5": 98.17,
+    "macro_precision": 91.16823475418485,
+    "macro_recall": 91.0,
+    "macro_f1": 90.99970948224936,
+    "balanced_acc": 91.0,
+    "nll": 0.4487377729848195,
+    "ece": 8.92069641078166,
+    "brier": 0.1432712411777595,
+    "auroc": 99.858408040201
+  },
+  "test": {
+    "top1": 90.42,
+    "top5": 97.92999999999999,
+    "macro_precision": 90.62958549762473,
+    "macro_recall": 90.42,
+    "macro_f1": 90.44422317459828,
+    "balanced_acc": 90.42,
+    "nll": 0.4684708644814757,
+    "ece": 8.789722070031457,
+    "brier": 0.15006630405688454,
+    "auroc": 99.81946130653266
+  },
+  "efficiency": {
+    "params_m": 85.952456,
+    "size_mb": 327.93995571136475,
+    "gflops": 35.126427648,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "gpu_lat_b1_ms": 9.869293212890625,
+    "gpu_lat_b1_std": 2.251755714416504,
+    "gpu_throughput_img_s": 697.4330868605414,
+    "gpu_mem_infer_mb": 294.033203125,
+    "gpu_mem_train_mb": 2268.47900390625
+  }
+}

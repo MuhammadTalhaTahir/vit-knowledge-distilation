@@ -66,7 +66,7 @@ def fig_factorial(summ, out):
     dss = [d for d in DS_ORDER if d in set(summ.dataset)]
     if not dss:
         return
-    fig, axes = plt.subplots(1, len(dss), figsize=(2.9 * len(dss), 2.7), squeeze=False)
+    fig, axes = plt.subplots(1, len(dss), figsize=(3.2 * len(dss), 2.7), squeeze=False)
     combos = [("direct", "output"), ("progressive", "output"), ("direct", "output+feature"),
               ("progressive", "output+feature")]
     hatches = ["", "//", "", "//"]
@@ -85,15 +85,16 @@ def fig_factorial(summ, out):
                 ax.bar(i + (j - 1.5) * 0.2, r[f"test_{pm}_mean"].iloc[0], 0.2,
                        yerr=r[f"test_{pm}_std"].fillna(0).iloc[0], color=COL[attn], alpha=alphas[j],
                        hatch=hatches[j], edgecolor="k", lw=0.4, capsize=1.5)
-        ax.set_xticks(range(3)); ax.set_xticklabels([ATTN_NAME[a] for a in ["std", "lin", "perf"]])
+        ax.set_xticks(range(3)); ax.set_xticklabels(["Std", "Lin", "Perf"], fontsize=8)
         vals = s[f"test_{pm}_mean"].dropna()
         if len(vals):
             ax.set_ylim(vals.min() - 3, vals.max() + 2)
-        ax.set_title(DS_NAME[ds]); ax.set_ylabel(pm)
+        ax.set_title(DS_NAME[ds]); ax.set_ylabel({"top1": "top-1 (%)", "auroc": "AUROC (%)"}.get(pm, pm))
     from matplotlib.patches import Patch
     leg = [Patch(facecolor="grey", alpha=a, hatch=h, edgecolor="k", label=f"{st} / {kn}")
            for (st, kn), h, a in zip(combos, hatches, alphas)]
     fig.legend(handles=leg, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.08), fontsize=7)
+    fig.subplots_adjust(wspace=0.38)
     fig.savefig(out / "factorial.pdf"); fig.savefig(out / "factorial.png"); plt.close(fig)
 
 

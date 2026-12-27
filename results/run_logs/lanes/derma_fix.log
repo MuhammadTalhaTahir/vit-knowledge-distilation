@@ -1,0 +1,722 @@
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size ta --attn std --mode kd --source teacher --seed 0
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] resumed ta-std-kd-from_teacher-seed0 at epoch 45
+[train] ta-std-kd-from_teacher-seed0: params 10.82M, N=7007 V=8, 50 ep x 27 steps
+[ta-std-kd-from_teacher-seed0] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 719.8828456401825, 'l_task': 0.4981328547000885, 'l_kd': 0.4085733890533447, 'l_feat': 0.0, 'l_at': 0.0}
+[ta-std-kd-from_teacher-seed0] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 730.535486459732, 'l_task': 0.4923947751522064, 'l_kd': 0.404294490814209, 'l_feat': 0.0, 'l_at': 0.0}
+[ta-std-kd-from_teacher-seed0] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 740.6611158847809, 'l_task': 0.48588529229164124, 'l_kd': 0.3973242938518524, 'l_feat': 0.0, 'l_at': 0.0}
+[ta-std-kd-from_teacher-seed0] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 750.5781631469727, 'l_task': 0.48658329248428345, 'l_kd': 0.3987095057964325, 'l_feat': 0.0, 'l_at': 0.0}
+[ta-std-kd-from_teacher-seed0] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 761.0130519866943, 'l_task': 0.49295368790626526, 'l_kd': 0.4061620831489563, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.36490528414755}
+[train] ta-std-kd-from_teacher-seed0 test: {'top1': 77.85536159600997, 'top5': 98.30423940149626, 'macro_precision': 59.74990851830658, 'macro_recall': 56.95465080958716, 'macro_f1': 57.80197538608489, 'balanced_acc': 56.95465080958716, 'nll': 0.6997279293112201, 'ece': 6.878220434908457, 'brier': 0.3218117669866353, 'auroc': 92.50043120403907}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size ta --attn std --mode kd_feat --source teacher --seed 0
+[train] ta-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.cache --dataset dermamnist --source ta-std-kd-from_teacher-seed0
+/content/vitkd-repo/vitkd/teacher.py:30: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  xb = torch.from_numpy(np.ascontiguousarray(x_u8[s:s + bs])).to(dev)
+[cache] wrote /content/drive/MyDrive/vitkd/work/dermamnist/targets/ta-std-kd-from_teacher-seed0
+$ /usr/bin/python3 -m vitkd.cache --dataset dermamnist --source ta-std-kd_feat-from_teacher-seed0
+[cache] dermamnist/ta-std-kd_feat-from_teacher-seed0 exists
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 0
+[train] s-std-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 0
+[train] s-std-kd-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 0
+[train] s-std-kd-from_TA_kd-seed0 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 0
+[train] s-std-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-std-kd_feat-from_TA_kd_feat-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 0
+[train] s-lin-ce-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 0
+[train] s-lin-kd_feat-from_teacher-seed0 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+[train] s-lin-kd_feat-from_TA_kd_feat-seed0 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 0
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-ce-seed0: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-ce-seed0] {'epoch': 0, 'lr': 0.0002, 'time_s': 19.19833207130432, 'l_task': 1.2115317583084106, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 1, 'lr': 0.0004, 'time_s': 31.980095863342285, 'l_task': 0.9084065556526184, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 44.795339822769165, 'l_task': 0.8347985148429871, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 3, 'lr': 0.0008, 'time_s': 57.721699714660645, 'l_task': 0.7788805961608887, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 4, 'lr': 0.001, 'time_s': 70.62953639030457, 'l_task': 0.76851487159729, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 72.88135593220339}
+[s-perf-ce-seed0] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 83.45451211929321, 'l_task': 0.745699942111969, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 96.29056906700134, 'l_task': 0.82994544506073, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 109.08162498474121, 'l_task': 0.8522467017173767, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 122.01318001747131, 'l_task': 0.9052643775939941, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 134.89215731620789, 'l_task': 0.8850542902946472, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 67.59720837487538}
+[s-perf-ce-seed0] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 147.76063203811646, 'l_task': 0.8599432110786438, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 160.67482256889343, 'l_task': 0.839681088924408, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 173.53005075454712, 'l_task': 0.8079252243041992, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 186.30776715278625, 'l_task': 0.7932626008987427, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 199.2266731262207, 'l_task': 0.7872439026832581, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 71.5852442671984}
+[s-perf-ce-seed0] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 212.1222050189972, 'l_task': 0.7702934741973877, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 224.83640670776367, 'l_task': 0.7641768455505371, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 235.96028065681458, 'l_task': 0.7544126510620117, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 248.38739609718323, 'l_task': 0.7447618842124939, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 261.1554362773895, 'l_task': 0.7294226884841919, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.87238285144566}
+[s-perf-ce-seed0] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 272.2528009414673, 'l_task': 0.7135999798774719, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 282.60103940963745, 'l_task': 0.7336140871047974, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 295.2402129173279, 'l_task': 0.713839054107666, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 308.05604910850525, 'l_task': 0.7551739811897278, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 320.88344049453735, 'l_task': 0.7479770183563232, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 72.88135593220339}
+[s-perf-ce-seed0] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 332.75304317474365, 'l_task': 0.7535232901573181, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 343.64735770225525, 'l_task': 0.7145938873291016, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 354.5285201072693, 'l_task': 0.7097305059432983, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 367.1566381454468, 'l_task': 0.6888670325279236, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 379.932564496994, 'l_task': 0.6863009333610535, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 74.67597208374876}
+[s-perf-ce-seed0] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 392.75259232521057, 'l_task': 0.6934113502502441, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 405.5791828632355, 'l_task': 0.6705954670906067, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 418.23860812187195, 'l_task': 0.6690647006034851, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 431.0085332393646, 'l_task': 0.6713969707489014, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 443.82256746292114, 'l_task': 0.6626459360122681, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 74.77567298105683}
+[s-perf-ce-seed0] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 456.4949300289154, 'l_task': 0.6506035327911377, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 468.8124439716339, 'l_task': 0.6455996632575989, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 481.573454618454, 'l_task': 0.6403049826622009, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 494.24194264411926, 'l_task': 0.6252159476280212, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 507.04808926582336, 'l_task': 0.6250788569450378, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.3678963110668}
+[s-perf-ce-seed0] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 519.8168699741364, 'l_task': 0.6065270304679871, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 532.6649086475372, 'l_task': 0.604417085647583, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 545.4535660743713, 'l_task': 0.5942623019218445, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 558.2757267951965, 'l_task': 0.5919230580329895, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 570.9491450786591, 'l_task': 0.5898855924606323, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.26819541375872}
+[s-perf-ce-seed0] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 583.7574098110199, 'l_task': 0.5808230638504028, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 596.5616528987885, 'l_task': 0.5850514769554138, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 609.2821996212006, 'l_task': 0.5769273638725281, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 622.002724647522, 'l_task': 0.5795398950576782, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed0] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 634.8162589073181, 'l_task': 0.5801974534988403, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.9690927218345}
+[train] s-perf-ce-seed0 test: {'top1': 75.51122194513715, 'top5': 99.30174563591022, 'macro_precision': 49.71413122440317, 'macro_recall': 49.68033926890107, 'macro_f1': 49.344075098387336, 'balanced_acc': 49.68033926890107, 'nll': 0.634666671846378, 'ece': 2.125870056885901, 'brier': 0.3281446655360808, 'auroc': 92.88780572182498}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 0
+[train] s-perf-kd_feat-from_teacher-seed0 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 0
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-kd_feat-from_TA_kd_feat-seed0: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 0, 'lr': 0.0002, 'time_s': 15.821623086929321, 'l_task': 1.2419233322143555, 'l_kd': 0.7399629950523376, 'l_feat': 1.5188900232315063, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 1, 'lr': 0.0004, 'time_s': 28.69881796836853, 'l_task': 0.9418463110923767, 'l_kd': 0.46669620275497437, 'l_feat': 0.45420342683792114, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 41.27559447288513, 'l_task': 0.888978898525238, 'l_kd': 0.4178624451160431, 'l_feat': 0.3094851076602936, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 3, 'lr': 0.0008, 'time_s': 53.14999794960022, 'l_task': 0.8248628973960876, 'l_kd': 0.3457445204257965, 'l_feat': 0.2534881830215454, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 4, 'lr': 0.001, 'time_s': 64.90052890777588, 'l_task': 0.790275514125824, 'l_kd': 0.31850168108940125, 'l_feat': 0.2213820219039917, 'l_at': 0.0, 'val_primary': 74.47657028913261}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 77.79327178001404, 'l_task': 0.7794880270957947, 'l_kd': 0.31022775173187256, 'l_feat': 0.21032659709453583, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 90.46020865440369, 'l_task': 0.7894165515899658, 'l_kd': 0.31694868206977844, 'l_feat': 0.20619747042655945, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 101.37658500671387, 'l_task': 0.795862078666687, 'l_kd': 0.3234606385231018, 'l_feat': 0.20360466837882996, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 113.7646234035492, 'l_task': 0.8643959164619446, 'l_kd': 0.3896061182022095, 'l_feat': 0.22687044739723206, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 126.68553304672241, 'l_task': 0.923395037651062, 'l_kd': 0.45362389087677, 'l_feat': 0.24373720586299896, 'l_at': 0.0, 'val_primary': 70.18943170488534}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 139.56382060050964, 'l_task': 0.8786664009094238, 'l_kd': 0.40454116463661194, 'l_feat': 0.22032402455806732, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 152.48654317855835, 'l_task': 0.839323878288269, 'l_kd': 0.36348551511764526, 'l_feat': 0.2062271684408188, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 165.44738030433655, 'l_task': 0.8247268199920654, 'l_kd': 0.35310348868370056, 'l_feat': 0.20803526043891907, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 178.4267954826355, 'l_task': 0.8066636323928833, 'l_kd': 0.3361949324607849, 'l_feat': 0.19175821542739868, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 191.3485095500946, 'l_task': 0.7713391184806824, 'l_kd': 0.29945656657218933, 'l_feat': 0.17425213754177094, 'l_at': 0.0, 'val_primary': 74.77567298105683}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 204.1272327899933, 'l_task': 0.7683390378952026, 'l_kd': 0.2943677604198456, 'l_feat': 0.1695553958415985, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 217.10380458831787, 'l_task': 0.7607195973396301, 'l_kd': 0.28599175810813904, 'l_feat': 0.16641734540462494, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 230.0770411491394, 'l_task': 0.7660858035087585, 'l_kd': 0.2871982753276825, 'l_feat': 0.16324350237846375, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 242.9639151096344, 'l_task': 0.7485779523849487, 'l_kd': 0.27320656180381775, 'l_feat': 0.15687763690948486, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 255.87861943244934, 'l_task': 0.7455192804336548, 'l_kd': 0.27423134446144104, 'l_feat': 0.15806476771831512, 'l_at': 0.0, 'val_primary': 70.98703888334995}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 267.74079632759094, 'l_task': 0.7674338221549988, 'l_kd': 0.2942323088645935, 'l_feat': 0.17485788464546204, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 278.0050995349884, 'l_task': 0.7432398796081543, 'l_kd': 0.2681858241558075, 'l_feat': 0.15444722771644592, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 290.96923208236694, 'l_task': 0.7359110713005066, 'l_kd': 0.26194390654563904, 'l_feat': 0.15412911772727966, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 303.8781132698059, 'l_task': 0.7422823309898376, 'l_kd': 0.26304930448532104, 'l_feat': 0.15438149869441986, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 316.8033449649811, 'l_task': 0.7130767703056335, 'l_kd': 0.23405082523822784, 'l_feat': 0.14306727051734924, 'l_at': 0.0, 'val_primary': 76.76969092721835}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 329.7492368221283, 'l_task': 0.7009457945823669, 'l_kd': 0.22320634126663208, 'l_feat': 0.13627780973911285, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 342.6185796260834, 'l_task': 0.7130820155143738, 'l_kd': 0.23011824488639832, 'l_feat': 0.13698096573352814, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 355.4852912425995, 'l_task': 0.7009654641151428, 'l_kd': 0.22029028832912445, 'l_feat': 0.13240519165992737, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 368.438316822052, 'l_task': 0.6895004510879517, 'l_kd': 0.20946842432022095, 'l_feat': 0.12755756080150604, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 381.2687051296234, 'l_task': 0.6879474520683289, 'l_kd': 0.20963767170906067, 'l_feat': 0.12775690853595734, 'l_at': 0.0, 'val_primary': 76.07178464606181}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 394.189218044281, 'l_task': 0.679981529712677, 'l_kd': 0.20314665138721466, 'l_feat': 0.12437666952610016, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 407.09803223609924, 'l_task': 0.6657779216766357, 'l_kd': 0.19456404447555542, 'l_feat': 0.12070256471633911, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 420.07777190208435, 'l_task': 0.6629714965820312, 'l_kd': 0.18606090545654297, 'l_feat': 0.1170249730348587, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 432.50238132476807, 'l_task': 0.6558608412742615, 'l_kd': 0.1803993135690689, 'l_feat': 0.11537875980138779, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 443.41883993148804, 'l_task': 0.6526568531990051, 'l_kd': 0.17578601837158203, 'l_feat': 0.11358361691236496, 'l_at': 0.0, 'val_primary': 77.26819541375872}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 456.2131142616272, 'l_task': 0.6514685750007629, 'l_kd': 0.1777108907699585, 'l_feat': 0.11307224631309509, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 468.98388624191284, 'l_task': 0.6392833590507507, 'l_kd': 0.1673073023557663, 'l_feat': 0.10985221713781357, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 481.7512195110321, 'l_task': 0.6460862159729004, 'l_kd': 0.17397862672805786, 'l_feat': 0.11077947169542313, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 494.52561378479004, 'l_task': 0.6340858936309814, 'l_kd': 0.16098318994045258, 'l_feat': 0.10663903504610062, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 506.7818706035614, 'l_task': 0.618350625038147, 'l_kd': 0.15291763842105865, 'l_feat': 0.10359445214271545, 'l_at': 0.0, 'val_primary': 78.1655034895314}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 517.0534152984619, 'l_task': 0.6151068210601807, 'l_kd': 0.14810465276241302, 'l_feat': 0.10247910767793655, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 526.8484466075897, 'l_task': 0.6008639335632324, 'l_kd': 0.14027854800224304, 'l_feat': 0.10018323361873627, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 536.9292550086975, 'l_task': 0.6038441061973572, 'l_kd': 0.14056892693042755, 'l_feat': 0.10002791881561279, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 548.986447095871, 'l_task': 0.5961530804634094, 'l_kd': 0.13485652208328247, 'l_feat': 0.09861145168542862, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 561.1320536136627, 'l_task': 0.5924761295318604, 'l_kd': 0.12928801774978638, 'l_feat': 0.09744029492139816, 'l_at': 0.0, 'val_primary': 78.76370887337985}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 571.9123637676239, 'l_task': 0.586180567741394, 'l_kd': 0.12668552994728088, 'l_feat': 0.09618715196847916, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 580.5790414810181, 'l_task': 0.5808280110359192, 'l_kd': 0.12514686584472656, 'l_feat': 0.09624919295310974, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 591.4469935894012, 'l_task': 0.5828590393066406, 'l_kd': 0.12680622935295105, 'l_feat': 0.09602411091327667, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 603.5674195289612, 'l_task': 0.5825127363204956, 'l_kd': 0.1238541528582573, 'l_feat': 0.09561649709939957, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed0] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 614.9898960590363, 'l_task': 0.5849655866622925, 'l_kd': 0.12367282062768936, 'l_feat': 0.09573391824960709, 'l_at': 0.0, 'val_primary': 78.86340977068794}
+[train] s-perf-kd_feat-from_TA_kd_feat-seed0 test: {'top1': 77.65586034912718, 'top5': 98.75311720698254, 'macro_precision': 61.28540826714184, 'macro_recall': 54.5627533877446, 'macro_f1': 56.31426525206551, 'balanced_acc': 54.5627533877446, 'nll': 0.6670061240513535, 'ece': 7.337185696492705, 'brier': 0.3126556565896047, 'auroc': 93.25779652122677}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 1
+[train] s-std-ce-seed1 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 1
+[train] s-std-kd-from_teacher-seed1 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-std-kd-from_TA_kd-seed1: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-std-kd-from_TA_kd-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 6.958444595336914, 'l_task': 1.221450924873352, 'l_kd': 0.7043295502662659, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 12.971276760101318, 'l_task': 0.940578281879425, 'l_kd': 0.4443672299385071, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 18.960166454315186, 'l_task': 0.8612785935401917, 'l_kd': 0.3676888048648834, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 24.834398984909058, 'l_task': 0.8049288392066956, 'l_kd': 0.31551477313041687, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 30.78670048713684, 'l_task': 0.8067797422409058, 'l_kd': 0.3057447373867035, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.77268195413758}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 36.79858183860779, 'l_task': 0.7603304982185364, 'l_kd': 0.26304757595062256, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 42.815295696258545, 'l_task': 0.7546372413635254, 'l_kd': 0.256671279668808, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 48.810152530670166, 'l_task': 0.7463120222091675, 'l_kd': 0.23745021224021912, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 54.78888773918152, 'l_task': 0.7176064848899841, 'l_kd': 0.21197429299354553, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 60.7244918346405, 'l_task': 0.7153264284133911, 'l_kd': 0.20420338213443756, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.86939182452642}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 66.65174412727356, 'l_task': 0.7136462926864624, 'l_kd': 0.20063811540603638, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 72.63796544075012, 'l_task': 0.6989306807518005, 'l_kd': 0.18772877752780914, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 78.63314294815063, 'l_task': 0.6944239139556885, 'l_kd': 0.18349382281303406, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 84.62516140937805, 'l_task': 0.683692216873169, 'l_kd': 0.17844264209270477, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 90.57418966293335, 'l_task': 0.6775017976760864, 'l_kd': 0.16882428526878357, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.3678963110668}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 96.56719207763672, 'l_task': 0.6702412366867065, 'l_kd': 0.16282521188259125, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 102.55930161476135, 'l_task': 0.6582116484642029, 'l_kd': 0.1516193449497223, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 108.48453092575073, 'l_task': 0.6447123289108276, 'l_kd': 0.14382269978523254, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 114.34160137176514, 'l_task': 0.6504546999931335, 'l_kd': 0.1409948468208313, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 120.30544924736023, 'l_task': 0.6366916298866272, 'l_kd': 0.1352505087852478, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.16849451645065}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 126.00404405593872, 'l_task': 0.6216088533401489, 'l_kd': 0.12561587989330292, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 132.00752997398376, 'l_task': 0.6140795350074768, 'l_kd': 0.11670365929603577, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 138.0154619216919, 'l_task': 0.6172802448272705, 'l_kd': 0.122297503054142, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 144.0182647705078, 'l_task': 0.6188077330589294, 'l_kd': 0.12279371172189713, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 149.98039889335632, 'l_task': 0.5971359610557556, 'l_kd': 0.10354165732860565, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.76370887337985}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 155.97367644309998, 'l_task': 0.5815771818161011, 'l_kd': 0.0938812643289566, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 161.92315673828125, 'l_task': 0.5759795904159546, 'l_kd': 0.09394010901451111, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 167.91863656044006, 'l_task': 0.579643726348877, 'l_kd': 0.09796135872602463, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 173.9149079322815, 'l_task': 0.5714613795280457, 'l_kd': 0.08876040577888489, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 179.86444664001465, 'l_task': 0.571816086769104, 'l_kd': 0.09076627343893051, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.96311066799602}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 185.7907338142395, 'l_task': 0.5583649277687073, 'l_kd': 0.08416994661092758, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 191.79839706420898, 'l_task': 0.543674886226654, 'l_kd': 0.07728033512830734, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 197.7903459072113, 'l_task': 0.5419202446937561, 'l_kd': 0.0729522556066513, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 203.74954915046692, 'l_task': 0.5419687628746033, 'l_kd': 0.074873186647892, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 209.69134998321533, 'l_task': 0.5358161330223083, 'l_kd': 0.07247181981801987, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.16251246261217}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 215.67924857139587, 'l_task': 0.5263642072677612, 'l_kd': 0.06955268979072571, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 221.6645860671997, 'l_task': 0.526185154914856, 'l_kd': 0.06567647308111191, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 227.65295100212097, 'l_task': 0.5211403965950012, 'l_kd': 0.06485328078269958, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 233.6544816493988, 'l_task': 0.5194138884544373, 'l_kd': 0.06380944699048996, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 239.19789385795593, 'l_task': 0.5063894987106323, 'l_kd': 0.06108017638325691, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.46161515453639}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 244.00418257713318, 'l_task': 0.5115033388137817, 'l_kd': 0.059201277792453766, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 248.75934529304504, 'l_task': 0.5068721175193787, 'l_kd': 0.05925271287560463, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 254.06471514701843, 'l_task': 0.5053429007530212, 'l_kd': 0.05914664268493652, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 259.44109201431274, 'l_task': 0.5017644166946411, 'l_kd': 0.05532535910606384, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 264.6119170188904, 'l_task': 0.5067434906959534, 'l_kd': 0.05816173180937767, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 80.05982053838484}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 269.44261503219604, 'l_task': 0.5012474060058594, 'l_kd': 0.0555865652859211, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 275.1636447906494, 'l_task': 0.5020058155059814, 'l_kd': 0.05564838647842407, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 281.10438537597656, 'l_task': 0.49670881032943726, 'l_kd': 0.054034676402807236, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 287.09625339508057, 'l_task': 0.4941805899143219, 'l_kd': 0.05295352265238762, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed1] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 292.9999258518219, 'l_task': 0.4968264698982239, 'l_kd': 0.05481014400720596, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 80.259222333001}
+[train] s-std-kd-from_TA_kd-seed1 test: {'top1': 78.95261845386534, 'top5': 99.00249376558602, 'macro_precision': 64.46968061689543, 'macro_recall': 57.77478891160446, 'macro_f1': 59.174563793795606, 'balanced_acc': 57.77478891160446, 'nll': 0.6369613320588842, 'ece': 5.969225568400501, 'brier': 0.29506931662434466, 'auroc': 93.55638325578643}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 1
+[train] s-std-kd_feat-from_teacher-seed1 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-std-kd_feat-from_TA_kd_feat-seed1: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 6.979652404785156, 'l_task': 1.2377424240112305, 'l_kd': 0.7412213087081909, 'l_feat': 1.5237178802490234, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 12.985169410705566, 'l_task': 0.9530410170555115, 'l_kd': 0.48075103759765625, 'l_feat': 0.46010950207710266, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 18.9839985370636, 'l_task': 0.8797796368598938, 'l_kd': 0.413174033164978, 'l_feat': 0.29811185598373413, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 24.78214955329895, 'l_task': 0.8206175565719604, 'l_kd': 0.3531133830547333, 'l_feat': 0.24970975518226624, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 30.04183793067932, 'l_task': 0.8023356795310974, 'l_kd': 0.32450634241104126, 'l_feat': 0.22388027608394623, 'l_at': 0.0, 'val_primary': 74.77567298105683}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 35.31219124794006, 'l_task': 0.7610806226730347, 'l_kd': 0.2845550775527954, 'l_feat': 0.19792509078979492, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 40.89343500137329, 'l_task': 0.7503032088279724, 'l_kd': 0.2716127634048462, 'l_feat': 0.1821148842573166, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 46.91146183013916, 'l_task': 0.7239560484886169, 'l_kd': 0.23878319561481476, 'l_feat': 0.1635827124118805, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 52.94193434715271, 'l_task': 0.7247742414474487, 'l_kd': 0.2376011610031128, 'l_feat': 0.153738334774971, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 58.92816352844238, 'l_task': 0.6966025829315186, 'l_kd': 0.21035902202129364, 'l_feat': 0.13968871533870697, 'l_at': 0.0, 'val_primary': 76.76969092721835}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 64.95728516578674, 'l_task': 0.6977363228797913, 'l_kd': 0.20778672397136688, 'l_feat': 0.1358323097229004, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 70.98304843902588, 'l_task': 0.6754012703895569, 'l_kd': 0.18979646265506744, 'l_feat': 0.1248507872223854, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 77.02998423576355, 'l_task': 0.6706597208976746, 'l_kd': 0.18504561483860016, 'l_feat': 0.1239057406783104, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 83.06142091751099, 'l_task': 0.655469536781311, 'l_kd': 0.17126663029193878, 'l_feat': 0.11545511335134506, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 88.98357272148132, 'l_task': 0.6484683752059937, 'l_kd': 0.16346131265163422, 'l_feat': 0.11124563217163086, 'l_at': 0.0, 'val_primary': 78.96311066799602}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 95.02827477455139, 'l_task': 0.6432200074195862, 'l_kd': 0.15828576683998108, 'l_feat': 0.10743080079555511, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 100.71899175643921, 'l_task': 0.6342763304710388, 'l_kd': 0.15125595033168793, 'l_feat': 0.10358386486768723, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 106.74568939208984, 'l_task': 0.624927818775177, 'l_kd': 0.14907164871692657, 'l_feat': 0.10339702665805817, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 112.76810121536255, 'l_task': 0.6277076005935669, 'l_kd': 0.13941842317581177, 'l_feat': 0.09672359377145767, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 118.75701236724854, 'l_task': 0.6107987761497498, 'l_kd': 0.13229192793369293, 'l_feat': 0.0932355523109436, 'l_at': 0.0, 'val_primary': 80.05982053838484}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 124.80621933937073, 'l_task': 0.5961848497390747, 'l_kd': 0.12466132640838623, 'l_feat': 0.08830428123474121, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 130.84714722633362, 'l_task': 0.591534435749054, 'l_kd': 0.11606615036725998, 'l_feat': 0.08596952259540558, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 136.82099795341492, 'l_task': 0.5884559750556946, 'l_kd': 0.11823519319295883, 'l_feat': 0.08669698983430862, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 142.8485610485077, 'l_task': 0.5890421271324158, 'l_kd': 0.1124931275844574, 'l_feat': 0.08246994018554688, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 148.82836365699768, 'l_task': 0.5710500478744507, 'l_kd': 0.09755334258079529, 'l_feat': 0.07694637030363083, 'l_at': 0.0, 'val_primary': 79.06281156530409}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 154.86132788658142, 'l_task': 0.558336615562439, 'l_kd': 0.09217720478773117, 'l_feat': 0.07571972906589508, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 160.88738679885864, 'l_task': 0.5532620549201965, 'l_kd': 0.09305974096059799, 'l_feat': 0.07355309277772903, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 166.9273226261139, 'l_task': 0.5516695380210876, 'l_kd': 0.09168185293674469, 'l_feat': 0.07217863202095032, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 172.9703996181488, 'l_task': 0.5407849550247192, 'l_kd': 0.08014605194330215, 'l_feat': 0.06895876675844193, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 178.9510681629181, 'l_task': 0.5387600064277649, 'l_kd': 0.0828937441110611, 'l_feat': 0.06971108913421631, 'l_at': 0.0, 'val_primary': 79.76071784646062}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 184.7085862159729, 'l_task': 0.5297896265983582, 'l_kd': 0.07808040082454681, 'l_feat': 0.0669270008802414, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 190.74126482009888, 'l_task': 0.5217236876487732, 'l_kd': 0.07323509454727173, 'l_feat': 0.06486864387989044, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 196.78137731552124, 'l_task': 0.5158444046974182, 'l_kd': 0.06960700452327728, 'l_feat': 0.06319709122180939, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 202.80957698822021, 'l_task': 0.5086883306503296, 'l_kd': 0.06778845936059952, 'l_feat': 0.06164106726646423, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 208.80685472488403, 'l_task': 0.5069774389266968, 'l_kd': 0.061229363083839417, 'l_feat': 0.06000423803925514, 'l_at': 0.0, 'val_primary': 80.259222333001}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 214.82819294929504, 'l_task': 0.4981037676334381, 'l_kd': 0.05810451880097389, 'l_feat': 0.058503903448581696, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 220.86488580703735, 'l_task': 0.49212148785591125, 'l_kd': 0.05556662753224373, 'l_feat': 0.0575774721801281, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 226.8960165977478, 'l_task': 0.49071598052978516, 'l_kd': 0.05327506363391876, 'l_feat': 0.056197505444288254, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 232.8736503124237, 'l_task': 0.490323543548584, 'l_kd': 0.05368644744157791, 'l_feat': 0.05618162080645561, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 238.42266821861267, 'l_task': 0.48001211881637573, 'l_kd': 0.05117115378379822, 'l_feat': 0.05518419295549393, 'l_at': 0.0, 'val_primary': 79.86041874376869}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 243.13503432273865, 'l_task': 0.4832567572593689, 'l_kd': 0.05113794282078743, 'l_feat': 0.05509665235877037, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 247.47621297836304, 'l_task': 0.47875306010246277, 'l_kd': 0.04867305979132652, 'l_feat': 0.053870588541030884, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 252.69527125358582, 'l_task': 0.4735168516635895, 'l_kd': 0.045529063791036606, 'l_feat': 0.05308330059051514, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 258.63506603240967, 'l_task': 0.4751691520214081, 'l_kd': 0.043798141181468964, 'l_feat': 0.052409280091524124, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 263.96560549736023, 'l_task': 0.47093823552131653, 'l_kd': 0.046130720525979996, 'l_feat': 0.052713025361299515, 'l_at': 0.0, 'val_primary': 79.76071784646062}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 269.047842502594, 'l_task': 0.46962568163871765, 'l_kd': 0.04534222185611725, 'l_feat': 0.05217756703495979, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 274.1409592628479, 'l_task': 0.46822065114974976, 'l_kd': 0.042930055409669876, 'l_feat': 0.05210503563284874, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 280.0928268432617, 'l_task': 0.46863648295402527, 'l_kd': 0.04445786029100418, 'l_feat': 0.052341386675834656, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 286.1405770778656, 'l_task': 0.465625524520874, 'l_kd': 0.04389188811182976, 'l_feat': 0.05168282613158226, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed1] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 292.19369864463806, 'l_task': 0.4661765992641449, 'l_kd': 0.04435509815812111, 'l_feat': 0.05210038647055626, 'l_at': 0.0, 'val_primary': 79.36191425722832}
+[train] s-std-kd_feat-from_TA_kd_feat-seed1 test: {'top1': 79.9501246882793, 'top5': 99.05236907730674, 'macro_precision': 61.9639526561288, 'macro_recall': 61.32244961735681, 'macro_f1': 61.568285106980326, 'balanced_acc': 61.32244961735681, 'nll': 0.6290895384659878, 'ece': 6.663034688651666, 'brier': 0.289876018161673, 'auroc': 93.87566094356873}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 1
+[train] s-lin-ce-seed1 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-lin-kd_feat-from_teacher-seed1: params 2.95M, N=7007 V=8, 50 ep x 27 steps
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 7.3461079597473145, 'l_task': 1.2020632028579712, 'l_kd': 1.0598173141479492, 'l_feat': 1.602548599243164, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 13.604445457458496, 'l_task': 0.9978809952735901, 'l_kd': 0.8797616958618164, 'l_feat': 0.46512773633003235, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 19.92058825492859, 'l_task': 0.9299330711364746, 'l_kd': 0.8249115347862244, 'l_feat': 0.20402538776397705, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 26.18852186203003, 'l_task': 0.8875400424003601, 'l_kd': 0.7869494557380676, 'l_feat': 0.1725407838821411, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 32.50253701210022, 'l_task': 0.8754783272743225, 'l_kd': 0.7765673995018005, 'l_feat': 0.16341495513916016, 'l_at': 0.0, 'val_primary': 71.68494516450647}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 38.81823992729187, 'l_task': 0.8573628067970276, 'l_kd': 0.7651474475860596, 'l_feat': 0.15892742574214935, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 45.02934670448303, 'l_task': 0.8486343026161194, 'l_kd': 0.75047767162323, 'l_feat': 0.1511683613061905, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 51.34493803977966, 'l_task': 0.8375321626663208, 'l_kd': 0.7416317462921143, 'l_feat': 0.1474056839942932, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 57.61445331573486, 'l_task': 0.834086537361145, 'l_kd': 0.7327151894569397, 'l_feat': 0.14535903930664062, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 63.87217593193054, 'l_task': 0.8165790438652039, 'l_kd': 0.7176497578620911, 'l_feat': 0.1415311098098755, 'l_at': 0.0, 'val_primary': 72.58225324027916}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 70.08790254592896, 'l_task': 0.8108929395675659, 'l_kd': 0.7124889492988586, 'l_feat': 0.13784371316432953, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 75.42698836326599, 'l_task': 0.7921565175056458, 'l_kd': 0.6919140219688416, 'l_feat': 0.1346556395292282, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 79.83924794197083, 'l_task': 0.8049014806747437, 'l_kd': 0.7044058442115784, 'l_feat': 0.13622938096523285, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 84.11181640625, 'l_task': 0.7849391102790833, 'l_kd': 0.6898536682128906, 'l_feat': 0.1337447464466095, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 88.87451267242432, 'l_task': 0.7846126556396484, 'l_kd': 0.6855006217956543, 'l_feat': 0.13281157612800598, 'l_at': 0.0, 'val_primary': 74.57627118644068}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 95.022141456604, 'l_task': 0.7877192497253418, 'l_kd': 0.6871485710144043, 'l_feat': 0.13346216082572937, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 101.39285635948181, 'l_task': 0.7972187399864197, 'l_kd': 0.6937107443809509, 'l_feat': 0.13094064593315125, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 107.6982491016388, 'l_task': 0.7746515870094299, 'l_kd': 0.6798615455627441, 'l_feat': 0.1310228556394577, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 114.02269458770752, 'l_task': 0.7679187655448914, 'l_kd': 0.6675735712051392, 'l_feat': 0.12864357233047485, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 120.38055920600891, 'l_task': 0.7631351947784424, 'l_kd': 0.6585822105407715, 'l_feat': 0.12704575061798096, 'l_at': 0.0, 'val_primary': 75.3738783649053}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 126.65755867958069, 'l_task': 0.7505993843078613, 'l_kd': 0.6508495807647705, 'l_feat': 0.12553396821022034, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 133.0188000202179, 'l_task': 0.7412147521972656, 'l_kd': 0.6416750550270081, 'l_feat': 0.1265026181936264, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 139.3500955104828, 'l_task': 0.7414020299911499, 'l_kd': 0.6384465098381042, 'l_feat': 0.12605787813663483, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 145.70978951454163, 'l_task': 0.7331207990646362, 'l_kd': 0.6288295388221741, 'l_feat': 0.125076025724411, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 152.02261757850647, 'l_task': 0.7327609062194824, 'l_kd': 0.6291553378105164, 'l_feat': 0.1236233189702034, 'l_at': 0.0, 'val_primary': 75.77268195413758}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 158.39067721366882, 'l_task': 0.7201059460639954, 'l_kd': 0.6220039129257202, 'l_feat': 0.12265808880329132, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 164.74383544921875, 'l_task': 0.7198586463928223, 'l_kd': 0.6154853701591492, 'l_feat': 0.12120478600263596, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 171.06906414031982, 'l_task': 0.7023810148239136, 'l_kd': 0.6030982136726379, 'l_feat': 0.1205979660153389, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 177.43824696540833, 'l_task': 0.7031371593475342, 'l_kd': 0.6030943393707275, 'l_feat': 0.1206236481666565, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 183.80113625526428, 'l_task': 0.7005429267883301, 'l_kd': 0.5916793942451477, 'l_feat': 0.12000704556703568, 'l_at': 0.0, 'val_primary': 76.5702891326022}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 190.15464520454407, 'l_task': 0.6810431480407715, 'l_kd': 0.5810180306434631, 'l_feat': 0.11918644607067108, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 196.5255365371704, 'l_task': 0.670683741569519, 'l_kd': 0.5646642446517944, 'l_feat': 0.11856501549482346, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 202.51239943504333, 'l_task': 0.6726197004318237, 'l_kd': 0.5658767819404602, 'l_feat': 0.11838151514530182, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 208.07277607917786, 'l_task': 0.6563893556594849, 'l_kd': 0.5577460527420044, 'l_feat': 0.11768072843551636, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 213.42153239250183, 'l_task': 0.6478236317634583, 'l_kd': 0.5449258685112, 'l_feat': 0.11695999652147293, 'l_at': 0.0, 'val_primary': 77.3678963110668}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 219.69652342796326, 'l_task': 0.647875964641571, 'l_kd': 0.5415166020393372, 'l_feat': 0.11643844842910767, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 226.0452070236206, 'l_task': 0.6328495144844055, 'l_kd': 0.532400906085968, 'l_feat': 0.11582425236701965, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 231.88182425498962, 'l_task': 0.6280456781387329, 'l_kd': 0.5216515064239502, 'l_feat': 0.11517763137817383, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 236.7052125930786, 'l_task': 0.6185625195503235, 'l_kd': 0.5187705755233765, 'l_feat': 0.11516080796718597, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 241.74641871452332, 'l_task': 0.6159034967422485, 'l_kd': 0.5172632336616516, 'l_feat': 0.11500618606805801, 'l_at': 0.0, 'val_primary': 77.86640079760718}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 247.24660730361938, 'l_task': 0.5923811793327332, 'l_kd': 0.49109435081481934, 'l_feat': 0.11424118280410767, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 253.58778524398804, 'l_task': 0.5936704874038696, 'l_kd': 0.4939292371273041, 'l_feat': 0.11397688835859299, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 259.9364540576935, 'l_task': 0.5885846614837646, 'l_kd': 0.48845168948173523, 'l_feat': 0.11406639218330383, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 266.20632123947144, 'l_task': 0.582669198513031, 'l_kd': 0.4840247333049774, 'l_feat': 0.1136436015367508, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 272.55118012428284, 'l_task': 0.581802487373352, 'l_kd': 0.48355579376220703, 'l_feat': 0.11337857693433762, 'l_at': 0.0, 'val_primary': 78.5643070787637}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 278.8486442565918, 'l_task': 0.5753384232521057, 'l_kd': 0.4794394075870514, 'l_feat': 0.11299113184213638, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 285.1055736541748, 'l_task': 0.5751920342445374, 'l_kd': 0.4767441749572754, 'l_feat': 0.11342325061559677, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 291.4496088027954, 'l_task': 0.583259642124176, 'l_kd': 0.48278942704200745, 'l_feat': 0.11366289854049683, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 297.7982029914856, 'l_task': 0.5673503279685974, 'l_kd': 0.4677015244960785, 'l_feat': 0.11290358006954193, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed1] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 304.15167021751404, 'l_task': 0.5766409635543823, 'l_kd': 0.47513532638549805, 'l_feat': 0.11295326054096222, 'l_at': 0.0, 'val_primary': 78.46460618145564}
+[train] s-lin-kd_feat-from_teacher-seed1 test: {'top1': 75.76059850374065, 'top5': 98.50374064837905, 'macro_precision': 63.84360726917089, 'macro_recall': 49.29608945603016, 'macro_f1': 50.16019240189764, 'balanced_acc': 49.29608945603016, 'nll': 0.7315819506262542, 'ece': 7.555792038236703, 'brier': 0.3415105839911055, 'auroc': 92.03630882355765}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+[train] s-lin-kd_feat-from_TA_kd_feat-seed1 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-ce-seed1: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-ce-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 15.455942392349243, 'l_task': 1.1932893991470337, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 28.01840615272522, 'l_task': 0.9038108587265015, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 40.58794403076172, 'l_task': 0.8235729336738586, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 53.01941680908203, 'l_task': 0.7701026201248169, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 65.42757773399353, 'l_task': 0.7708842158317566, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 74.0777666999003}
+[s-perf-ce-seed1] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 78.05127501487732, 'l_task': 0.7463878393173218, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 90.55233216285706, 'l_task': 0.7717071771621704, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 103.19104790687561, 'l_task': 0.776002824306488, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 115.76433515548706, 'l_task': 0.787495493888855, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 128.31070375442505, 'l_task': 0.8995602130889893, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 68.99302093718843}
+[s-perf-ce-seed1] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 140.89427089691162, 'l_task': 0.8327237367630005, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 153.3687219619751, 'l_task': 0.8248004913330078, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 165.98092341423035, 'l_task': 0.7932612299919128, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 178.55306482315063, 'l_task': 0.7715830206871033, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 191.0887589454651, 'l_task': 0.7764115333557129, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 72.68195413758724}
+[s-perf-ce-seed1] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 202.0434832572937, 'l_task': 0.7590613961219788, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 213.37542843818665, 'l_task': 0.7688417434692383, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 225.9900758266449, 'l_task': 0.7475884556770325, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 237.79653549194336, 'l_task': 0.7311228513717651, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 248.1323983669281, 'l_task': 0.8210060000419617, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 72.08374875373879}
+[s-perf-ce-seed1] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 259.4609389305115, 'l_task': 0.7754580974578857, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 272.06759572029114, 'l_task': 0.7346431016921997, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 284.5437750816345, 'l_task': 0.716482937335968, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 297.1145586967468, 'l_task': 0.7050747871398926, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 309.71450662612915, 'l_task': 0.7141236662864685, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.17447657028913}
+[s-perf-ce-seed1] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 322.2557907104492, 'l_task': 0.69154292345047, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 334.79086422920227, 'l_task': 0.6792866587638855, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 347.3101031780243, 'l_task': 0.6812301874160767, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 359.69081711769104, 'l_task': 0.6867942810058594, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 372.21948528289795, 'l_task': 0.6703344583511353, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.07477567298105}
+[s-perf-ce-seed1] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 383.3654592037201, 'l_task': 0.6603942513465881, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 394.3793225288391, 'l_task': 0.6571306586265564, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 406.824520111084, 'l_task': 0.6416778564453125, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 419.7130880355835, 'l_task': 0.6323840618133545, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 432.5956771373749, 'l_task': 0.6449397206306458, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.66999002991027}
+[s-perf-ce-seed1] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 445.44090270996094, 'l_task': 0.6286657452583313, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 456.7619605064392, 'l_task': 0.6273592114448547, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 468.66576409339905, 'l_task': 0.6208985447883606, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 481.4921991825104, 'l_task': 0.6074061393737793, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 494.10828971862793, 'l_task': 0.5968886613845825, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.1655034895314}
+[s-perf-ce-seed1] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 505.04499530792236, 'l_task': 0.5852766036987305, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 517.1559026241302, 'l_task': 0.5800971388816833, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 530.0369498729706, 'l_task': 0.5742746591567993, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 542.9117908477783, 'l_task': 0.5664759278297424, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 555.6985919475555, 'l_task': 0.5591058731079102, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.96610169491525}
+[s-perf-ce-seed1] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 568.4675011634827, 'l_task': 0.5553835034370422, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 581.333696603775, 'l_task': 0.5523234605789185, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 594.2074670791626, 'l_task': 0.5481482744216919, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 607.0770099163055, 'l_task': 0.5462948679924011, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed1] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 619.9545006752014, 'l_task': 0.5447551012039185, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.96610169491525}
+[train] s-perf-ce-seed1 test: {'top1': 76.10972568578553, 'top5': 99.05236907730674, 'macro_precision': 50.03823869174607, 'macro_recall': 49.36613262846742, 'macro_f1': 49.51846461768615, 'balanced_acc': 49.36613262846742, 'nll': 0.6216440813265522, 'ece': 1.9745627866534987, 'brier': 0.31927631124255634, 'auroc': 93.08758553934098}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 1
+[train] s-perf-kd_feat-from_teacher-seed1 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 1
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-kd_feat-from_TA_kd_feat-seed1: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 0, 'lr': 0.0002, 'time_s': 14.65676236152649, 'l_task': 1.2235662937164307, 'l_kd': 0.7282814383506775, 'l_feat': 1.5200859308242798, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 1, 'lr': 0.0004, 'time_s': 27.525597095489502, 'l_task': 0.9363959431648254, 'l_kd': 0.46567949652671814, 'l_feat': 0.45344841480255127, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 40.34433341026306, 'l_task': 0.8648450970649719, 'l_kd': 0.39590170979499817, 'l_feat': 0.30140092968940735, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 3, 'lr': 0.0008, 'time_s': 53.2138512134552, 'l_task': 0.8323246836662292, 'l_kd': 0.35609766840934753, 'l_feat': 0.25979554653167725, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 4, 'lr': 0.001, 'time_s': 66.00142788887024, 'l_task': 0.7907938361167908, 'l_kd': 0.3154487609863281, 'l_feat': 0.23200128972530365, 'l_at': 0.0, 'val_primary': 75.77268195413758}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 78.81269311904907, 'l_task': 0.7799846529960632, 'l_kd': 0.3124029040336609, 'l_feat': 0.22287426888942719, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 91.66734504699707, 'l_task': 0.7670837640762329, 'l_kd': 0.2930300831794739, 'l_feat': 0.205758735537529, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 104.4804162979126, 'l_task': 0.8303632736206055, 'l_kd': 0.35314515233039856, 'l_feat': 0.23107989132404327, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 117.3390109539032, 'l_task': 0.8624042272567749, 'l_kd': 0.39066314697265625, 'l_feat': 0.2285565286874771, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 130.2043652534485, 'l_task': 0.9100783467292786, 'l_kd': 0.43746045231819153, 'l_feat': 0.239268496632576, 'l_at': 0.0, 'val_primary': 68.79361914257228}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 143.0655972957611, 'l_task': 0.8696668744087219, 'l_kd': 0.39765188097953796, 'l_feat': 0.220237597823143, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 155.84868478775024, 'l_task': 0.8273940086364746, 'l_kd': 0.356388658285141, 'l_feat': 0.2021278291940689, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 168.38856840133667, 'l_task': 0.8215751647949219, 'l_kd': 0.34383803606033325, 'l_feat': 0.1948552429676056, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 181.25833296775818, 'l_task': 0.8198014497756958, 'l_kd': 0.34395793080329895, 'l_feat': 0.1955019235610962, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 194.12811827659607, 'l_task': 0.8072449564933777, 'l_kd': 0.33719468116760254, 'l_feat': 0.1955762803554535, 'l_at': 0.0, 'val_primary': 76.27118644067797}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 206.9863359928131, 'l_task': 0.7772259712219238, 'l_kd': 0.30461961030960083, 'l_feat': 0.17872388660907745, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 219.8481035232544, 'l_task': 0.7635771632194519, 'l_kd': 0.2890075743198395, 'l_feat': 0.16937588155269623, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 232.70026087760925, 'l_task': 0.7687591910362244, 'l_kd': 0.2867162823677063, 'l_feat': 0.1705879271030426, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 244.44791436195374, 'l_task': 0.7604314088821411, 'l_kd': 0.2911819815635681, 'l_feat': 0.17085285484790802, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 254.8464286327362, 'l_task': 0.7454212307929993, 'l_kd': 0.2698877155780792, 'l_feat': 0.15905381739139557, 'l_at': 0.0, 'val_primary': 76.86939182452642}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 267.7681839466095, 'l_task': 0.7456817626953125, 'l_kd': 0.2652987539768219, 'l_feat': 0.15528038144111633, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 280.59072971343994, 'l_task': 0.7364081740379333, 'l_kd': 0.25708985328674316, 'l_feat': 0.15218102931976318, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 293.4284029006958, 'l_task': 0.7417007684707642, 'l_kd': 0.26813381910324097, 'l_feat': 0.15959422290325165, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 306.29146122932434, 'l_task': 0.7524833679199219, 'l_kd': 0.2763822078704834, 'l_feat': 0.16857658326625824, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 318.83908557891846, 'l_task': 0.7471885681152344, 'l_kd': 0.26730820536613464, 'l_feat': 0.15746520459651947, 'l_at': 0.0, 'val_primary': 75.77268195413758}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 331.6259014606476, 'l_task': 0.7172284126281738, 'l_kd': 0.24023352563381195, 'l_feat': 0.14611417055130005, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 344.48676323890686, 'l_task': 0.7098817229270935, 'l_kd': 0.23761208355426788, 'l_feat': 0.1415998637676239, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 357.30964827537537, 'l_task': 0.6991228461265564, 'l_kd': 0.22003042697906494, 'l_feat': 0.13413360714912415, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 370.17511892318726, 'l_task': 0.6965916752815247, 'l_kd': 0.2195957899093628, 'l_feat': 0.13293465971946716, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 383.0041301250458, 'l_task': 0.6907187700271606, 'l_kd': 0.21315939724445343, 'l_feat': 0.13056889176368713, 'l_at': 0.0, 'val_primary': 78.36490528414755}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 395.8770532608032, 'l_task': 0.6709601283073425, 'l_kd': 0.1958342343568802, 'l_feat': 0.1249544769525528, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 408.6098268032074, 'l_task': 0.697777271270752, 'l_kd': 0.2236156463623047, 'l_feat': 0.14119377732276917, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 421.40485286712646, 'l_task': 0.6967998147010803, 'l_kd': 0.21173658967018127, 'l_feat': 0.13543440401554108, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 434.26776027679443, 'l_task': 0.6741688847541809, 'l_kd': 0.19316062331199646, 'l_feat': 0.12393417954444885, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 447.09669971466064, 'l_task': 0.674353301525116, 'l_kd': 0.19161716103553772, 'l_feat': 0.1220107227563858, 'l_at': 0.0, 'val_primary': 77.16849451645065}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 459.82204937934875, 'l_task': 0.6478373408317566, 'l_kd': 0.17427265644073486, 'l_feat': 0.1150665208697319, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 472.6010317802429, 'l_task': 0.6508972644805908, 'l_kd': 0.1741037666797638, 'l_feat': 0.11381720006465912, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 485.3905220031738, 'l_task': 0.6606299877166748, 'l_kd': 0.18425489962100983, 'l_feat': 0.11702331900596619, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 498.2587785720825, 'l_task': 0.6357195377349854, 'l_kd': 0.1614025980234146, 'l_feat': 0.10825546830892563, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 510.999685049057, 'l_task': 0.6290642023086548, 'l_kd': 0.15271492302417755, 'l_feat': 0.10510885715484619, 'l_at': 0.0, 'val_primary': 78.96311066799602}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 523.8595414161682, 'l_task': 0.6194063425064087, 'l_kd': 0.14428389072418213, 'l_feat': 0.102670818567276, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 536.7043242454529, 'l_task': 0.6096879243850708, 'l_kd': 0.14130860567092896, 'l_feat': 0.10124897956848145, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 549.5796649456024, 'l_task': 0.6111677885055542, 'l_kd': 0.13605132699012756, 'l_feat': 0.09990537166595459, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 562.2597081661224, 'l_task': 0.6059988141059875, 'l_kd': 0.1321558803319931, 'l_feat': 0.09866548329591751, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 573.0213360786438, 'l_task': 0.6012382507324219, 'l_kd': 0.13094359636306763, 'l_feat': 0.09882456064224243, 'l_at': 0.0, 'val_primary': 79.26221335992024}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 585.21568608284, 'l_task': 0.5975291728973389, 'l_kd': 0.12609829008579254, 'l_feat': 0.09727851301431656, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 596.3453137874603, 'l_task': 0.5924847722053528, 'l_kd': 0.12650345265865326, 'l_feat': 0.09732604771852493, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 608.5386915206909, 'l_task': 0.5902820825576782, 'l_kd': 0.12399865686893463, 'l_feat': 0.09740890562534332, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 619.4777331352234, 'l_task': 0.5900333523750305, 'l_kd': 0.12503379583358765, 'l_feat': 0.09759672731161118, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed1] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 631.3587169647217, 'l_task': 0.5902787446975708, 'l_kd': 0.12531466782093048, 'l_feat': 0.09735473990440369, 'l_at': 0.0, 'val_primary': 79.06281156530409}
+[train] s-perf-kd_feat-from_TA_kd_feat-seed1 test: {'top1': 77.2069825436409, 'top5': 98.90274314214463, 'macro_precision': 60.04387286637238, 'macro_recall': 53.107166988089205, 'macro_f1': 54.38186986019742, 'balanced_acc': 53.107166988089205, 'nll': 0.6566192996498683, 'ece': 7.327519003108759, 'brier': 0.30871073891823403, 'auroc': 93.68785649770048}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode ce --seed 2
+[train] s-std-ce-seed2 done
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source teacher --seed 2
+[train] s-std-kd-from_teacher-seed2 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd --source ta-std-kd-from_teacher-seed0 --seed 2
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-std-kd-from_TA_kd-seed2: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-std-kd-from_TA_kd-seed2] {'epoch': 0, 'lr': 0.0002, 'time_s': 6.367490291595459, 'l_task': 1.2172834873199463, 'l_kd': 0.6961506605148315, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 1, 'lr': 0.0004, 'time_s': 12.527806043624878, 'l_task': 0.9365721940994263, 'l_kd': 0.43804046511650085, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 18.593053340911865, 'l_task': 0.8634300827980042, 'l_kd': 0.3717018663883209, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 3, 'lr': 0.0008, 'time_s': 24.708197355270386, 'l_task': 0.8171802759170532, 'l_kd': 0.3222857713699341, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 4, 'lr': 0.001, 'time_s': 30.857181310653687, 'l_task': 0.8094385266304016, 'l_kd': 0.31473731994628906, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 72.88135593220339}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 36.99304533004761, 'l_task': 0.7824432849884033, 'l_kd': 0.2744907736778259, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 43.155808448791504, 'l_task': 0.7633642554283142, 'l_kd': 0.24696558713912964, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 49.28197455406189, 'l_task': 0.7383908629417419, 'l_kd': 0.22964413464069366, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 55.40172863006592, 'l_task': 0.7217281460762024, 'l_kd': 0.21664907038211823, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 61.5403835773468, 'l_task': 0.7142184972763062, 'l_kd': 0.20887556672096252, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.07178464606181}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 67.68995475769043, 'l_task': 0.7005318403244019, 'l_kd': 0.19187867641448975, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 73.84339547157288, 'l_task': 0.6991862654685974, 'l_kd': 0.19074665009975433, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 79.99287867546082, 'l_task': 0.7022926807403564, 'l_kd': 0.19415342807769775, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 86.08983945846558, 'l_task': 0.6847840547561646, 'l_kd': 0.17666013538837433, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 92.25010466575623, 'l_task': 0.6825391054153442, 'l_kd': 0.1701844185590744, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.87238285144566}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 98.33075380325317, 'l_task': 0.6725126504898071, 'l_kd': 0.1640360951423645, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 104.47096514701843, 'l_task': 0.6612613797187805, 'l_kd': 0.15341821312904358, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 110.6343297958374, 'l_task': 0.6516602635383606, 'l_kd': 0.14407674968242645, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 116.54789137840271, 'l_task': 0.6321417689323425, 'l_kd': 0.13211733102798462, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 122.7560863494873, 'l_task': 0.628914475440979, 'l_kd': 0.13348038494586945, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.66101694915254}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 128.70251274108887, 'l_task': 0.6305618286132812, 'l_kd': 0.1281975507736206, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 134.19889402389526, 'l_task': 0.6242413520812988, 'l_kd': 0.13112294673919678, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 139.39162158966064, 'l_task': 0.6156982183456421, 'l_kd': 0.11585468053817749, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 144.60626554489136, 'l_task': 0.6044988036155701, 'l_kd': 0.1151542216539383, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 150.74197125434875, 'l_task': 0.6003484129905701, 'l_kd': 0.10793332010507584, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.26221335992024}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 156.8105845451355, 'l_task': 0.6031418442726135, 'l_kd': 0.11178253591060638, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 162.93266487121582, 'l_task': 0.5894901752471924, 'l_kd': 0.10387393087148666, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 169.05977511405945, 'l_task': 0.5860985517501831, 'l_kd': 0.09638042002916336, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 175.137225151062, 'l_task': 0.5793671011924744, 'l_kd': 0.09355717152357101, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 181.18936109542847, 'l_task': 0.5672475099563599, 'l_kd': 0.08806174248456955, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 78.36490528414755}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 187.31609058380127, 'l_task': 0.5574483871459961, 'l_kd': 0.08361335843801498, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 193.4238567352295, 'l_task': 0.5685966610908508, 'l_kd': 0.0881032794713974, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 199.55549430847168, 'l_task': 0.5516008734703064, 'l_kd': 0.07972575724124908, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 205.34418892860413, 'l_task': 0.5424984693527222, 'l_kd': 0.07346171140670776, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 210.71065878868103, 'l_task': 0.5389818549156189, 'l_kd': 0.07261160761117935, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.96011964107677}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 215.65637111663818, 'l_task': 0.5393276214599609, 'l_kd': 0.0724337100982666, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 220.69752883911133, 'l_task': 0.53568035364151, 'l_kd': 0.07048755884170532, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 226.840984582901, 'l_task': 0.5253667831420898, 'l_kd': 0.06631249189376831, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 232.97743821144104, 'l_task': 0.521985650062561, 'l_kd': 0.06280958652496338, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 239.13593888282776, 'l_task': 0.5192306637763977, 'l_kd': 0.06309084594249725, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 79.76071784646062}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 245.29099559783936, 'l_task': 0.5162631273269653, 'l_kd': 0.061738912016153336, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 251.39700365066528, 'l_task': 0.5111914873123169, 'l_kd': 0.06078933924436569, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 257.50767040252686, 'l_task': 0.5102852582931519, 'l_kd': 0.058455321937799454, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 263.4397587776184, 'l_task': 0.5034705400466919, 'l_kd': 0.05759594962000847, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 269.5840175151825, 'l_task': 0.5078660249710083, 'l_kd': 0.05725245177745819, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 80.15952143569292}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 275.7266376018524, 'l_task': 0.5017578601837158, 'l_kd': 0.05696511268615723, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 281.8170053958893, 'l_task': 0.5029590725898743, 'l_kd': 0.05736656114459038, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 287.96096086502075, 'l_task': 0.5028282403945923, 'l_kd': 0.056731656193733215, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 294.1128714084625, 'l_task': 0.4988446533679962, 'l_kd': 0.05416636914014816, 'l_feat': 0.0, 'l_at': 0.0}
+[s-std-kd-from_TA_kd-seed2] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 300.22317719459534, 'l_task': 0.5017704963684082, 'l_kd': 0.05658237263560295, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 80.15952143569292}
+[train] s-std-kd-from_TA_kd-seed2 test: {'top1': 79.40149625935162, 'top5': 99.40149625935162, 'macro_precision': 66.01773178940708, 'macro_recall': 59.39928960200336, 'macro_f1': 60.75537817290646, 'balanced_acc': 59.39928960200336, 'nll': 0.6367609279104262, 'ece': 6.680027249474471, 'brier': 0.2956123556366002, 'auroc': 93.35664792467732}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source teacher --seed 2
+[train] s-std-kd_feat-from_teacher-seed2 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn std --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-std-kd_feat-from_TA_kd_feat-seed2: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 0, 'lr': 0.0002, 'time_s': 7.21076512336731, 'l_task': 1.2388464212417603, 'l_kd': 0.7411473393440247, 'l_feat': 1.5508919954299927, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 1, 'lr': 0.0004, 'time_s': 13.399902582168579, 'l_task': 0.9656670093536377, 'l_kd': 0.4849029779434204, 'l_feat': 0.44806158542633057, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 19.58981466293335, 'l_task': 0.9007930159568787, 'l_kd': 0.4262465834617615, 'l_feat': 0.30856677889823914, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 3, 'lr': 0.0008, 'time_s': 25.64365005493164, 'l_task': 0.8404755592346191, 'l_kd': 0.3732064664363861, 'l_feat': 0.2612590193748474, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 4, 'lr': 0.001, 'time_s': 31.824350595474243, 'l_task': 0.7957043647766113, 'l_kd': 0.32647907733917236, 'l_feat': 0.22681960463523865, 'l_at': 0.0, 'val_primary': 74.0777666999003}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 37.98617887496948, 'l_task': 0.7717600464820862, 'l_kd': 0.2997913956642151, 'l_feat': 0.20734935998916626, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 44.17230224609375, 'l_task': 0.753585696220398, 'l_kd': 0.2674846053123474, 'l_feat': 0.18309764564037323, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 50.33695960044861, 'l_task': 0.7356094121932983, 'l_kd': 0.24967177212238312, 'l_feat': 0.16860303282737732, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 56.47069764137268, 'l_task': 0.6970283389091492, 'l_kd': 0.21890711784362793, 'l_feat': 0.14940869808197021, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 62.649553298950195, 'l_task': 0.6954803466796875, 'l_kd': 0.2081628143787384, 'l_feat': 0.14155827462673187, 'l_at': 0.0, 'val_primary': 77.46759720837487}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 68.85842061042786, 'l_task': 0.6768894195556641, 'l_kd': 0.19270029664039612, 'l_feat': 0.13190026581287384, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 75.03052163124084, 'l_task': 0.6900218725204468, 'l_kd': 0.20100145041942596, 'l_feat': 0.13210655748844147, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 81.22502589225769, 'l_task': 0.6653488874435425, 'l_kd': 0.17636345326900482, 'l_feat': 0.12193365395069122, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 87.34749984741211, 'l_task': 0.6585965156555176, 'l_kd': 0.16817833483219147, 'l_feat': 0.11381052434444427, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 93.54316711425781, 'l_task': 0.6537936925888062, 'l_kd': 0.1616646647453308, 'l_feat': 0.1103343591094017, 'l_at': 0.0, 'val_primary': 76.9690927218345}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 99.49413514137268, 'l_task': 0.6537583470344543, 'l_kd': 0.15896107256412506, 'l_feat': 0.10868117958307266, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 105.61497855186462, 'l_task': 0.6289944052696228, 'l_kd': 0.15157893300056458, 'l_feat': 0.104671910405159, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 111.79221630096436, 'l_task': 0.6323280334472656, 'l_kd': 0.14235295355319977, 'l_feat': 0.09917538613080978, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 117.9240951538086, 'l_task': 0.6131939888000488, 'l_kd': 0.13363198935985565, 'l_feat': 0.09576420485973358, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 124.1045789718628, 'l_task': 0.6066655516624451, 'l_kd': 0.12576599419116974, 'l_feat': 0.0917208269238472, 'l_at': 0.0, 'val_primary': 78.5643070787637}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 130.25740027427673, 'l_task': 0.6087073087692261, 'l_kd': 0.12885335087776184, 'l_feat': 0.0941961258649826, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 136.44348049163818, 'l_task': 0.5992754101753235, 'l_kd': 0.12269064038991928, 'l_feat': 0.09156740456819534, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 142.6220407485962, 'l_task': 0.5868656635284424, 'l_kd': 0.1107642650604248, 'l_feat': 0.08396124839782715, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 148.75449800491333, 'l_task': 0.5743040442466736, 'l_kd': 0.10107718408107758, 'l_feat': 0.08000882714986801, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 154.944575548172, 'l_task': 0.5732744932174683, 'l_kd': 0.10769462585449219, 'l_feat': 0.08116914331912994, 'l_at': 0.0, 'val_primary': 78.86340977068794}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 161.13381481170654, 'l_task': 0.5611752867698669, 'l_kd': 0.09817186743021011, 'l_feat': 0.07667040079832077, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 167.3195559978485, 'l_task': 0.5451110005378723, 'l_kd': 0.08650749176740646, 'l_feat': 0.07328080385923386, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 173.49605107307434, 'l_task': 0.557533323764801, 'l_kd': 0.09132713824510574, 'l_feat': 0.07356895506381989, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 179.63075828552246, 'l_task': 0.5514484643936157, 'l_kd': 0.08880537748336792, 'l_feat': 0.07318785786628723, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 185.8122627735138, 'l_task': 0.5416648387908936, 'l_kd': 0.08202791213989258, 'l_feat': 0.06898974627256393, 'l_at': 0.0, 'val_primary': 79.36191425722832}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 191.89814710617065, 'l_task': 0.5312996506690979, 'l_kd': 0.07483857125043869, 'l_feat': 0.06680993735790253, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 198.09577178955078, 'l_task': 0.5315916538238525, 'l_kd': 0.07724133878946304, 'l_feat': 0.06640726327896118, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 204.2742474079132, 'l_task': 0.5220214128494263, 'l_kd': 0.07302723079919815, 'l_feat': 0.06545118987560272, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 209.99504613876343, 'l_task': 0.5152047276496887, 'l_kd': 0.0658937469124794, 'l_feat': 0.06238574907183647, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 215.0203607082367, 'l_task': 0.5073110461235046, 'l_kd': 0.062049318104982376, 'l_feat': 0.06040124595165253, 'l_at': 0.0, 'val_primary': 79.56131605184447}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 220.0354495048523, 'l_task': 0.5050474405288696, 'l_kd': 0.06278541684150696, 'l_feat': 0.06009652093052864, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 225.61378073692322, 'l_task': 0.5069618821144104, 'l_kd': 0.06183931231498718, 'l_feat': 0.05970167741179466, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 231.7929539680481, 'l_task': 0.4856681525707245, 'l_kd': 0.05641874298453331, 'l_feat': 0.05826902389526367, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 237.96103382110596, 'l_task': 0.48954519629478455, 'l_kd': 0.05575830861926079, 'l_feat': 0.057436466217041016, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 244.11138939857483, 'l_task': 0.48722362518310547, 'l_kd': 0.05100457742810249, 'l_feat': 0.055587608367204666, 'l_at': 0.0, 'val_primary': 79.56131605184447}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 250.12048149108887, 'l_task': 0.48379775881767273, 'l_kd': 0.0532384067773819, 'l_feat': 0.055970389395952225, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 256.1696443557739, 'l_task': 0.477034330368042, 'l_kd': 0.048571813851594925, 'l_feat': 0.0547587051987648, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 262.33262372016907, 'l_task': 0.4792543649673462, 'l_kd': 0.04970868304371834, 'l_feat': 0.05438680574297905, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 268.4081974029541, 'l_task': 0.4677712023258209, 'l_kd': 0.04643566533923149, 'l_feat': 0.05396144837141037, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 274.5281071662903, 'l_task': 0.473477840423584, 'l_kd': 0.04603764787316322, 'l_feat': 0.05381288006901741, 'l_at': 0.0, 'val_primary': 79.86041874376869}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 280.69100880622864, 'l_task': 0.4737955629825592, 'l_kd': 0.044891685247421265, 'l_feat': 0.05357309803366661, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 286.79870104789734, 'l_task': 0.473715215921402, 'l_kd': 0.044652700424194336, 'l_feat': 0.05326209217309952, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 292.9646966457367, 'l_task': 0.4706107974052429, 'l_kd': 0.04568130522966385, 'l_feat': 0.053158797323703766, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 299.1225109100342, 'l_task': 0.4678383469581604, 'l_kd': 0.04389313608407974, 'l_feat': 0.05267078056931496, 'l_at': 0.0}
+[s-std-kd_feat-from_TA_kd_feat-seed2] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 305.2771966457367, 'l_task': 0.4688341021537781, 'l_kd': 0.046054013073444366, 'l_feat': 0.053473833948373795, 'l_at': 0.0, 'val_primary': 79.66101694915254}
+[train] s-std-kd_feat-from_TA_kd_feat-seed2 test: {'top1': 79.85037406483791, 'top5': 98.90274314214463, 'macro_precision': 62.00283718174173, 'macro_recall': 59.95366031728876, 'macro_f1': 60.82676801218526, 'balanced_acc': 59.95366031728876, 'nll': 0.6336326723685449, 'ece': 6.304375740096671, 'brier': 0.2920547414349741, 'auroc': 93.9436502093493}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode ce --seed 2
+[train] s-lin-ce-seed2 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source teacher --seed 2
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-lin-kd_feat-from_teacher-seed2: params 2.95M, N=7007 V=8, 50 ep x 27 steps
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 0, 'lr': 0.0002, 'time_s': 7.442959308624268, 'l_task': 1.226542353630066, 'l_kd': 1.0808390378952026, 'l_feat': 1.6450449228286743, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 1, 'lr': 0.0004, 'time_s': 13.884007453918457, 'l_task': 0.9896374940872192, 'l_kd': 0.8685225248336792, 'l_feat': 0.4823249876499176, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 20.270723819732666, 'l_task': 0.9271841645240784, 'l_kd': 0.8221808671951294, 'l_feat': 0.20313917100429535, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 3, 'lr': 0.0008, 'time_s': 26.62764549255371, 'l_task': 0.886786699295044, 'l_kd': 0.7818259596824646, 'l_feat': 0.175009086728096, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 4, 'lr': 0.001, 'time_s': 33.077932596206665, 'l_task': 0.8667252063751221, 'l_kd': 0.7691033482551575, 'l_feat': 0.1622537225484848, 'l_at': 0.0, 'val_primary': 72.78165503489531}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 39.52506351470947, 'l_task': 0.8482555747032166, 'l_kd': 0.746749997138977, 'l_feat': 0.15664151310920715, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 45.9604218006134, 'l_task': 0.8525654077529907, 'l_kd': 0.7509270310401917, 'l_feat': 0.15158182382583618, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 52.32143831253052, 'l_task': 0.830239474773407, 'l_kd': 0.7344303727149963, 'l_feat': 0.1467578262090683, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 58.7536358833313, 'l_task': 0.8235328197479248, 'l_kd': 0.7269054651260376, 'l_feat': 0.14418449997901917, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 65.18373775482178, 'l_task': 0.813633382320404, 'l_kd': 0.7187798619270325, 'l_feat': 0.14189796149730682, 'l_at': 0.0, 'val_primary': 72.98105682951147}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 71.48142886161804, 'l_task': 0.8172678351402283, 'l_kd': 0.7230960726737976, 'l_feat': 0.14137503504753113, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 77.05698657035828, 'l_task': 0.8059402704238892, 'l_kd': 0.7119790315628052, 'l_feat': 0.13793566823005676, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 82.51159048080444, 'l_task': 0.7908758521080017, 'l_kd': 0.6941542625427246, 'l_feat': 0.13401319086551666, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 87.93226313591003, 'l_task': 0.7936843633651733, 'l_kd': 0.6952061057090759, 'l_feat': 0.1331985741853714, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 93.98813796043396, 'l_task': 0.7741320133209229, 'l_kd': 0.6741942167282104, 'l_feat': 0.13175369799137115, 'l_at': 0.0, 'val_primary': 74.67597208374876}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 100.4071786403656, 'l_task': 0.7921479344367981, 'l_kd': 0.6880210041999817, 'l_feat': 0.13297349214553833, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 106.70689034461975, 'l_task': 0.7861266136169434, 'l_kd': 0.6862675547599792, 'l_feat': 0.1336083710193634, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 112.40112662315369, 'l_task': 0.7810763716697693, 'l_kd': 0.6811320781707764, 'l_feat': 0.13147418200969696, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 117.80119109153748, 'l_task': 0.7800021767616272, 'l_kd': 0.6847561001777649, 'l_feat': 0.12998217344284058, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 123.28727531433105, 'l_task': 0.7711800336837769, 'l_kd': 0.6723228096961975, 'l_feat': 0.12842921912670135, 'l_at': 0.0, 'val_primary': 74.57627118644068}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 129.63865494728088, 'l_task': 0.7602320909500122, 'l_kd': 0.6571703553199768, 'l_feat': 0.12736999988555908, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 136.02513027191162, 'l_task': 0.7481642365455627, 'l_kd': 0.6456920504570007, 'l_feat': 0.12582530081272125, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 142.44575834274292, 'l_task': 0.7433786988258362, 'l_kd': 0.6473547220230103, 'l_feat': 0.12631624937057495, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 148.864155292511, 'l_task': 0.7397007942199707, 'l_kd': 0.6429722905158997, 'l_feat': 0.12434444576501846, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 155.29012775421143, 'l_task': 0.7369563579559326, 'l_kd': 0.6341516971588135, 'l_feat': 0.1241273283958435, 'l_at': 0.0, 'val_primary': 74.27716849451646}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 161.7196762561798, 'l_task': 0.7246277332305908, 'l_kd': 0.6224707961082458, 'l_feat': 0.12388721853494644, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 167.85086965560913, 'l_task': 0.7319421172142029, 'l_kd': 0.6252962350845337, 'l_feat': 0.12227901071310043, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 174.2704701423645, 'l_task': 0.7118630409240723, 'l_kd': 0.6100700497627258, 'l_feat': 0.12123341858386993, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 180.69809365272522, 'l_task': 0.7117408514022827, 'l_kd': 0.6062870621681213, 'l_feat': 0.12113393843173981, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 187.11143326759338, 'l_task': 0.7092764973640442, 'l_kd': 0.6096446514129639, 'l_feat': 0.12025268375873566, 'l_at': 0.0, 'val_primary': 75.47357926221336}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 193.52283906936646, 'l_task': 0.6874969601631165, 'l_kd': 0.5900410413742065, 'l_feat': 0.1190587654709816, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 199.50174951553345, 'l_task': 0.685688853263855, 'l_kd': 0.5849788784980774, 'l_feat': 0.1185038685798645, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 205.00304222106934, 'l_task': 0.674651563167572, 'l_kd': 0.5729507803916931, 'l_feat': 0.11836357414722443, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 208.45848202705383, 'l_task': 0.6773689389228821, 'l_kd': 0.574567437171936, 'l_feat': 0.11776302009820938, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 213.53659057617188, 'l_task': 0.6545604467391968, 'l_kd': 0.5584688782691956, 'l_feat': 0.11681698262691498, 'l_at': 0.0, 'val_primary': 78.06580259222333}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 219.48691320419312, 'l_task': 0.6619307398796082, 'l_kd': 0.556883692741394, 'l_feat': 0.11658792197704315, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 226.68039417266846, 'l_task': 0.6565345525741577, 'l_kd': 0.5560286641120911, 'l_feat': 0.11642730981111526, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 234.02391457557678, 'l_task': 0.6446660161018372, 'l_kd': 0.5459489226341248, 'l_feat': 0.1154976487159729, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 241.26554656028748, 'l_task': 0.6368685960769653, 'l_kd': 0.5385866165161133, 'l_feat': 0.1149391308426857, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 248.51172924041748, 'l_task': 0.6359377503395081, 'l_kd': 0.5304327607154846, 'l_feat': 0.1147364005446434, 'l_at': 0.0, 'val_primary': 77.7666999002991}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 255.68486547470093, 'l_task': 0.6246562600135803, 'l_kd': 0.5262657403945923, 'l_feat': 0.11422047019004822, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 262.97658348083496, 'l_task': 0.6115772724151611, 'l_kd': 0.514201283454895, 'l_feat': 0.113770991563797, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 270.3536424636841, 'l_task': 0.6016725897789001, 'l_kd': 0.5068702697753906, 'l_feat': 0.11355989426374435, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 277.705757856369, 'l_task': 0.5990741848945618, 'l_kd': 0.49883610010147095, 'l_feat': 0.11336208134889603, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 285.0729477405548, 'l_task': 0.6055347323417664, 'l_kd': 0.5050563812255859, 'l_feat': 0.11334113776683807, 'l_at': 0.0, 'val_primary': 77.56729810568295}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 292.23112416267395, 'l_task': 0.5918936133384705, 'l_kd': 0.4949025511741638, 'l_feat': 0.11290043592453003, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 298.75091314315796, 'l_task': 0.5863303542137146, 'l_kd': 0.4865279495716095, 'l_feat': 0.11297408491373062, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 305.1915555000305, 'l_task': 0.5863627791404724, 'l_kd': 0.48706918954849243, 'l_feat': 0.11275404691696167, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 312.2104444503784, 'l_task': 0.5876650214195251, 'l_kd': 0.48625922203063965, 'l_feat': 0.11262541264295578, 'l_at': 0.0}
+[s-lin-kd_feat-from_teacher-seed2] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 319.68317437171936, 'l_task': 0.5870371460914612, 'l_kd': 0.4884171783924103, 'l_feat': 0.11272800713777542, 'l_at': 0.0, 'val_primary': 78.06580259222333}
+[train] s-lin-kd_feat-from_teacher-seed2 test: {'top1': 75.71072319201994, 'top5': 98.40399002493766, 'macro_precision': 51.37368222257174, 'macro_recall': 49.65658094630474, 'macro_f1': 50.27084055904603, 'balanced_acc': 49.65658094630474, 'nll': 0.7339688061612285, 'ece': 7.307492961738035, 'brier': 0.34289066662278966, 'auroc': 91.37819134096942}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn lin --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+[train] s-lin-kd_feat-from_TA_kd_feat-seed2 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode ce --seed 2
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-ce-seed2: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-ce-seed2] {'epoch': 0, 'lr': 0.0002, 'time_s': 17.79429817199707, 'l_task': 1.2050237655639648, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 1, 'lr': 0.0004, 'time_s': 32.40042543411255, 'l_task': 0.9198733568191528, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 46.736687898635864, 'l_task': 0.8323146104812622, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 3, 'lr': 0.0008, 'time_s': 59.77343440055847, 'l_task': 0.7862499356269836, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 4, 'lr': 0.001, 'time_s': 72.7851254940033, 'l_task': 0.7931498289108276, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 70.68793619142572}
+[s-perf-ce-seed2] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 86.70674252510071, 'l_task': 0.7807678580284119, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 101.12545394897461, 'l_task': 0.8565042614936829, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 115.622239112854, 'l_task': 0.8862070441246033, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 129.44844317436218, 'l_task': 0.9039207696914673, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 143.15678119659424, 'l_task': 0.8433914184570312, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 69.59122632103688}
+[s-perf-ce-seed2] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 157.6229019165039, 'l_task': 0.823922336101532, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 172.01539659500122, 'l_task': 0.8150692582130432, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 185.9932518005371, 'l_task': 0.7768878936767578, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 199.64023637771606, 'l_task': 0.816821277141571, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 214.16623306274414, 'l_task': 0.8130179047584534, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 70.08973080757727}
+[s-perf-ce-seed2] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 227.8681492805481, 'l_task': 0.765245258808136, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 239.41509413719177, 'l_task': 0.7586048245429993, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 249.90861678123474, 'l_task': 0.7443287372589111, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 262.59073305130005, 'l_task': 0.7335938215255737, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 275.295286655426, 'l_task': 0.7300636768341064, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 73.18045862412762}
+[s-perf-ce-seed2] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 288.03908348083496, 'l_task': 0.7191582322120667, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 300.78812193870544, 'l_task': 0.7219427824020386, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 313.4462752342224, 'l_task': 0.7030453085899353, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 326.12321734428406, 'l_task': 0.7063345909118652, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 338.8723978996277, 'l_task': 0.7387455701828003, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 73.97806580259221}
+[s-perf-ce-seed2] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 351.608051776886, 'l_task': 0.7359172105789185, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 364.3636932373047, 'l_task': 0.7018619179725647, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 377.04162406921387, 'l_task': 0.678743302822113, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 389.66606426239014, 'l_task': 0.6765480041503906, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 402.0039315223694, 'l_task': 0.6711346507072449, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.17447657028913}
+[s-perf-ce-seed2] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 414.7541399002075, 'l_task': 0.6755427122116089, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 427.52800464630127, 'l_task': 0.660067081451416, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 440.29489493370056, 'l_task': 0.6514627933502197, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 453.00813031196594, 'l_task': 0.6538494229316711, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 465.76577949523926, 'l_task': 0.638542652130127, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 75.3738783649053}
+[s-perf-ce-seed2] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 478.5139260292053, 'l_task': 0.6319746375083923, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 491.17522740364075, 'l_task': 0.6240757703781128, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 503.94584226608276, 'l_task': 0.6240713596343994, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 516.6331758499146, 'l_task': 0.6126297116279602, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 528.9923377037048, 'l_task': 0.6048985123634338, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.46759720837487}
+[s-perf-ce-seed2] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 539.8010284900665, 'l_task': 0.5943843126296997, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 550.9210674762726, 'l_task': 0.5904757380485535, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 561.8656587600708, 'l_task': 0.5793799757957458, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 574.3884270191193, 'l_task': 0.5778912901878357, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 586.9819905757904, 'l_task': 0.5765753984451294, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 76.9690927218345}
+[s-perf-ce-seed2] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 599.5781030654907, 'l_task': 0.5669947266578674, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 612.1869757175446, 'l_task': 0.5614161491394043, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 624.7671363353729, 'l_task': 0.5624178051948547, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 637.3218591213226, 'l_task': 0.5599604249000549, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0}
+[s-perf-ce-seed2] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 649.217010974884, 'l_task': 0.564961314201355, 'l_kd': 0.0, 'l_feat': 0.0, 'l_at': 0.0, 'val_primary': 77.3678963110668}
+[train] s-perf-ce-seed2 test: {'top1': 75.81047381546135, 'top5': 99.45137157107233, 'macro_precision': 51.15083687954031, 'macro_recall': 47.419321226031, 'macro_f1': 48.780182770388855, 'balanced_acc': 47.419321226031, 'nll': 0.6245402512102192, 'ece': 3.3243983825700143, 'brier': 0.322456501938726, 'auroc': 93.02543413196761}
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source teacher --seed 2
+[train] s-perf-kd_feat-from_teacher-seed2 running in another lane, skipping
+$ /usr/bin/python3 -m vitkd.train --dataset dermamnist --accum 1 --size s --attn perf --mode kd_feat --source ta-std-kd_feat-from_teacher-seed0 --seed 2
+/content/vitkd-repo/vitkd/common.py:41: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out = torch.empty(arr.shape, dtype=dtype or torch.from_numpy(np.asarray(arr[:1])).dtype, device=dev)
+[train] s-perf-kd_feat-from_TA_kd_feat-seed2: params 2.76M, N=7007 V=8, 50 ep x 27 steps
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 0, 'lr': 0.0002, 'time_s': 15.502811431884766, 'l_task': 1.2342027425765991, 'l_kd': 0.7373893857002258, 'l_feat': 1.530509114265442, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 1, 'lr': 0.0004, 'time_s': 28.163829803466797, 'l_task': 0.9405528903007507, 'l_kd': 0.4657467305660248, 'l_feat': 0.4542371928691864, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 2, 'lr': 0.0006000000000000001, 'time_s': 40.85392427444458, 'l_task': 0.8625151515007019, 'l_kd': 0.39561301469802856, 'l_feat': 0.2981894612312317, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 3, 'lr': 0.0008, 'time_s': 53.3799033164978, 'l_task': 0.812789797782898, 'l_kd': 0.3434038758277893, 'l_feat': 0.24712908267974854, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 4, 'lr': 0.001, 'time_s': 66.06045460700989, 'l_task': 0.8037680983543396, 'l_kd': 0.3367327153682709, 'l_feat': 0.22744368016719818, 'l_at': 0.0, 'val_primary': 75.07477567298105}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 5, 'lr': 0.0009988705413898683, 'time_s': 78.63517832756042, 'l_task': 0.7828697562217712, 'l_kd': 0.30818310379981995, 'l_feat': 0.21102440357208252, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 6, 'lr': 0.000995312307073617, 'time_s': 91.32128095626831, 'l_task': 0.8134976625442505, 'l_kd': 0.34704530239105225, 'l_feat': 0.22637680172920227, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 7, 'lr': 0.0009893409609859221, 'time_s': 103.99668049812317, 'l_task': 0.8856646418571472, 'l_kd': 0.40612104535102844, 'l_feat': 0.24111269414424896, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 8, 'lr': 0.0009809855949246852, 'time_s': 116.67769837379456, 'l_task': 0.9229052066802979, 'l_kd': 0.4504861831665039, 'l_feat': 0.25279054045677185, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 9, 'lr': 0.0009702869153934781, 'time_s': 129.37056589126587, 'l_task': 0.9173388481140137, 'l_kd': 0.44184327125549316, 'l_feat': 0.2353043556213379, 'l_at': 0.0, 'val_primary': 71.48554336989032}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 10, 'lr': 0.0009572970452835494, 'time_s': 142.0212206840515, 'l_task': 0.867681086063385, 'l_kd': 0.39901089668273926, 'l_feat': 0.2278105765581131, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 11, 'lr': 0.0009420792699363377, 'time_s': 154.60815834999084, 'l_task': 0.8632132411003113, 'l_kd': 0.39193737506866455, 'l_feat': 0.22710052132606506, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 12, 'lr': 0.0009247077288236488, 'time_s': 167.41127920150757, 'l_task': 0.8296337723731995, 'l_kd': 0.36378082633018494, 'l_feat': 0.21237948536872864, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 13, 'lr': 0.0009052670543476026, 'time_s': 178.42585015296936, 'l_task': 0.8044119477272034, 'l_kd': 0.33006054162979126, 'l_feat': 0.18968266248703003, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 14, 'lr': 0.000883851959520077, 'time_s': 190.6614544391632, 'l_task': 0.797686755657196, 'l_kd': 0.3225186765193939, 'l_feat': 0.18320222198963165, 'l_at': 0.0, 'val_primary': 74.77567298105683}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 15, 'lr': 0.0008605667765304334, 'time_s': 203.34673953056335, 'l_task': 0.7892124652862549, 'l_kd': 0.3192966878414154, 'l_feat': 0.1806464046239853, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 16, 'lr': 0.0008355249484495791, 'time_s': 214.68405604362488, 'l_task': 0.7673773169517517, 'l_kd': 0.29142212867736816, 'l_feat': 0.1720445454120636, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 17, 'lr': 0.0008088484765467285, 'time_s': 224.78582620620728, 'l_task': 0.7565203905105591, 'l_kd': 0.2774946689605713, 'l_feat': 0.16374234855175018, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 18, 'lr': 0.0007806673259114826, 'time_s': 235.037202835083, 'l_task': 0.7490350008010864, 'l_kd': 0.270881712436676, 'l_feat': 0.15924786031246185, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 19, 'lr': 0.0007511187922769767, 'time_s': 245.30091786384583, 'l_task': 0.7450005412101746, 'l_kd': 0.26951366662979126, 'l_feat': 0.15790416300296783, 'l_at': 0.0, 'val_primary': 76.37088733798603}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 20, 'lr': 0.0007203468331288703, 'time_s': 255.55105447769165, 'l_task': 0.7389439344406128, 'l_kd': 0.2620813548564911, 'l_feat': 0.15305688977241516, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 21, 'lr': 0.0006885013663589461, 'time_s': 265.82524371147156, 'l_task': 0.7370160222053528, 'l_kd': 0.2595120072364807, 'l_feat': 0.15041695535182953, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 22, 'lr': 0.0006557375398802124, 'time_s': 276.1047930717468, 'l_task': 0.7304622530937195, 'l_kd': 0.2549780011177063, 'l_feat': 0.1537032425403595, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 23, 'lr': 0.0006222149757618649, 'time_s': 286.3897089958191, 'l_task': 0.7305817604064941, 'l_kd': 0.24952591955661774, 'l_feat': 0.14756493270397186, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 24, 'lr': 0.000588096992566612, 'time_s': 296.4771795272827, 'l_task': 0.7079243063926697, 'l_kd': 0.23691460490226746, 'l_feat': 0.14516742527484894, 'l_at': 0.0, 'val_primary': 76.9690927218345}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 25, 'lr': 0.0005535498096790534, 'time_s': 306.67195534706116, 'l_task': 0.7051194310188293, 'l_kd': 0.2277231216430664, 'l_feat': 0.13999249041080475, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 26, 'lr': 0.0005187417375015465, 'time_s': 316.94838666915894, 'l_task': 0.7202551364898682, 'l_kd': 0.23707257211208344, 'l_feat': 0.14112074673175812, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 27, 'lr': 0.0004838423574628447, 'time_s': 327.2286298274994, 'l_task': 0.6973865032196045, 'l_kd': 0.22057287395000458, 'l_feat': 0.1365790069103241, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 28, 'lr': 0.00044902169583442347, 'time_s': 337.5015745162964, 'l_task': 0.6839104294776917, 'l_kd': 0.21203279495239258, 'l_feat': 0.1308079957962036, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 29, 'lr': 0.0004144493953795759, 'time_s': 347.7583010196686, 'l_task': 0.6786038279533386, 'l_kd': 0.20246699452400208, 'l_feat': 0.12748919427394867, 'l_at': 0.0, 'val_primary': 78.66400797607179}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 30, 'lr': 0.0003802938888709222, 'time_s': 357.74383997917175, 'l_task': 0.6845642328262329, 'l_kd': 0.2057274729013443, 'l_feat': 0.13037560880184174, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 31, 'lr': 0.00034672157850287313, 'time_s': 368.00882863998413, 'l_task': 0.6722087264060974, 'l_kd': 0.20042085647583008, 'l_feat': 0.1267707496881485, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 32, 'lr': 0.00031389602519686513, 'time_s': 378.27486848831177, 'l_task': 0.6729515194892883, 'l_kd': 0.19581706821918488, 'l_feat': 0.12227918207645416, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 33, 'lr': 0.00028197715174899183, 'time_s': 388.5590183734894, 'l_task': 0.6647472977638245, 'l_kd': 0.18988072872161865, 'l_feat': 0.11883803457021713, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 34, 'lr': 0.0002511204637022173, 'time_s': 398.7657473087311, 'l_task': 0.6546269059181213, 'l_kd': 0.17911195755004883, 'l_feat': 0.11601805686950684, 'l_at': 0.0, 'val_primary': 78.1655034895314}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 35, 'lr': 0.00022147629173900203, 'time_s': 409.0371253490448, 'l_task': 0.6462726593017578, 'l_kd': 0.18050462007522583, 'l_feat': 0.11486966907978058, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 36, 'lr': 0.00019318905928532908, 'time_s': 419.30785274505615, 'l_task': 0.6424187421798706, 'l_kd': 0.17296352982521057, 'l_feat': 0.11263174563646317, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 37, 'lr': 0.00016639657889429017, 'time_s': 429.4906599521637, 'l_task': 0.6406589150428772, 'l_kd': 0.17049387097358704, 'l_feat': 0.1114155650138855, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 38, 'lr': 0.00014122938083717962, 'time_s': 439.7054486274719, 'l_task': 0.61995530128479, 'l_kd': 0.1536567658185959, 'l_feat': 0.10699029266834259, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 39, 'lr': 0.00011781007717313392, 'time_s': 449.99121284484863, 'l_task': 0.6119813323020935, 'l_kd': 0.14898444712162018, 'l_feat': 0.10504744201898575, 'l_at': 0.0, 'val_primary': 79.26221335992024}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 40, 'lr': 9.62527643955039e-05, 'time_s': 460.27609848976135, 'l_task': 0.6065016984939575, 'l_kd': 0.14170894026756287, 'l_feat': 0.1032164916396141, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 41, 'lr': 7.666246756520878e-05, 'time_s': 470.5488278865814, 'l_task': 0.5974708795547485, 'l_kd': 0.13456857204437256, 'l_feat': 0.1010768860578537, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 42, 'lr': 5.9134628639195996e-05, 'time_s': 480.8295226097107, 'l_task': 0.5996478796005249, 'l_kd': 0.13071933388710022, 'l_feat': 0.10008060932159424, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 43, 'lr': 4.375464148682095e-05, 'time_s': 490.79561710357666, 'l_task': 0.5954174399375916, 'l_kd': 0.12952016294002533, 'l_feat': 0.09921853989362717, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 44, 'lr': 3.059743585949903e-05, 'time_s': 501.0558588504791, 'l_task': 0.5872575044631958, 'l_kd': 0.12387122958898544, 'l_feat': 0.0984928086400032, 'l_at': 0.0, 'val_primary': 79.76071784646062}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 45, 'lr': 1.972711234048885e-05, 'time_s': 509.6455411911011, 'l_task': 0.5805609226226807, 'l_kd': 0.1221802607178688, 'l_feat': 0.0979292169213295, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 46, 'lr': 1.1196630053294021e-05, 'time_s': 518.5821988582611, 'l_task': 0.5752719640731812, 'l_kd': 0.11482604593038559, 'l_feat': 0.09602656960487366, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 47, 'lr': 5.047548650136513e-06, 'time_s': 528.8690857887268, 'l_task': 0.5833051204681396, 'l_kd': 0.11892374604940414, 'l_feat': 0.09720847755670547, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 48, 'lr': 1.30982583750916e-06, 'time_s': 539.1758811473846, 'l_task': 0.5827574729919434, 'l_kd': 0.11931661516427994, 'l_feat': 0.09634790569543839, 'l_at': 0.0}
+[s-perf-kd_feat-from_TA_kd_feat-seed2] {'epoch': 49, 'lr': 1.6714252404348428e-09, 'time_s': 549.4636623859406, 'l_task': 0.5798765420913696, 'l_kd': 0.11790430545806885, 'l_feat': 0.09663577377796173, 'l_at': 0.0, 'val_primary': 79.56131605184447}
+[train] s-perf-kd_feat-from_TA_kd_feat-seed2 test: {'top1': 78.10473815461346, 'top5': 98.85286783042395, 'macro_precision': 60.827345861200236, 'macro_recall': 54.55506558772263, 'macro_f1': 55.543295617024036, 'balanced_acc': 54.55506558772263, 'nll': 0.6585582430931574, 'ece': 6.918413313768701, 'brier': 0.308996059218276, 'auroc': 93.44217651786681}
+LANE_DONE

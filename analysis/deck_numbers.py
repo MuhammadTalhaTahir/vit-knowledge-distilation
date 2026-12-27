@@ -24,6 +24,7 @@ def pm(ds):
 def main():
     s = pd.read_csv(OUT / "summary.csv", dtype={"tag": str}).fillna({"tag": ""})
     st = pd.read_csv(OUT / "stats.csv") if (OUT / "stats.csv").exists() else pd.DataFrame()
+    s_all = s[s.tag == ""]
     s = s[(s["size"] == "s") & (s.tag == "")]
     dss = [d for d in DS_NAME if d in set(s.dataset)]
 
@@ -45,8 +46,16 @@ def main():
             sig = int(((d.p_mcnemar_holm < 0.05) | (d.p_holm < 0.05)).sum())
             rq1.append(f"{DS_NAME[ds]}: progressive − direct = {d['diff'].mean():+.1f} pts "
                        f"({sig}/{len(d)} comparisons significant)")
-    N["rq1_bullets"] = rq1 + ["Assistant trained from scratch ≈ as accurate as the directly distilled student "
-                              "→ it is not a better teacher"]
+    # why: the distilled TA (4x the student) is barely better than the student it should teach
+    gaps = []
+    for ds in dss:
+        ta = s_all[(s_all.dataset == ds) & (s_all["size"] == "ta") & (s_all.knowledge == "output+feature")]
+        if len(ta):
+            gaps.append(float(ta[f"test_{pm(ds)}_mean"].iloc[0]) - val(ds, "std", "direct", "output+feature"))
+    if gaps:
+        rq1.append(f"Why: the distilled TA (4× params) beats the direct student by only "
+                   f"{min(gaps):+.1f} to {max(gaps):+.1f} pts — a weaker teacher, little extra signal")
+    N["rq1_bullets"] = rq1
     # RQ2
     rq2 = []
     for ds in dss:

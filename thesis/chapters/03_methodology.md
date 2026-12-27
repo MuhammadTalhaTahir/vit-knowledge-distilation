@@ -479,7 +479,7 @@ This is the normalised Hilbert–Schmidt independence criterion with linear kern
 
 ### 3.10.5 Efficiency metrics
 
-Every trained model is profiled on the device where it was trained (`vitkd/efficiency.py`). CPU latency for all architectures is measured on the laptop with the same routine.
+Every trained model is profiled on the device where it was trained (`vitkd/efficiency.py`). GPU latencies reported in this thesis come from the T4 runs, which had the GPU to themselves; the A100 profiles are not used, because up to six runs shared that GPU. CPU latency for all architectures is measured on the laptop with the same routine.
 
 - **Parameters** (M): number of learned parameters, excluding the discarded projectors and Performer's random-feature buffer.
 - **Serialised size** (MB): size of the serialised `state_dict`, in $2^{20}$ bytes.
@@ -551,21 +551,21 @@ The Colab account used for the GPU work has no subscription and no paid compute 
 3. **Core grid: 11 runs per seed** instead of 15. Output-only distillation is kept for standard-attention students, which answers RQ1 and RQ2 in a complete $2 \times 2$ cell. Linformer and Performer students are distilled with output + feature knowledge, which answers RQ1 and RQ3 in a complete $3 \times 2$ cell. Output-only distillation of efficient students is available as an extension. The TA-CE reference run moves to the ablations.
 4. **Seeds.** Three seeds on CIFAR-100 and DermaMNIST; two on ChestMNIST and Tiny-ImageNet, the two largest and most expensive datasets.
 5. **Ablations** on CIFAR-100 only: A1 (nano student: CE, direct and progressive with both knowledge types; 5 runs) and A2 (attention transfer, direct and progressive; 2 runs) with two seeds each; A3 ($T \in \{1, 2, 8\}$ in addition to the main $T = 4$) and A4 ($k \in \{8, 32, 64\}$ and $m \in \{16, 32, 128\}$ in addition to the main $k = 16$ and $m = 64$, with direct feature KD) with one seed; plus TA-CE.
-6. **RetinaMNIST on the laptop CPU.** RetinaMNIST is small (1,080 training images) but has the most views (16) and epochs (100). Its teacher was fine-tuned and cached on the T4, and the cache (about 116 MB) was transferred to the laptop. Its TAs and students are trained locally on the CPU at $64^2$ (64 tokens). At $128^2$ the four-fold longer token sequence would make CPU training impractically slow. This frees T4 time for the other datasets and uses the local hardware as the task instructions required.
-7. **Priority queue.** The GPU queue (`scripts/t4_queue.sh`) runs, in order: the attention-scaling benchmark; seed 0 of the complete pipeline (teacher, TAs, core grid) on CIFAR-100, DermaMNIST, ChestMNIST and Tiny-ImageNet; seed 1 on all four; seed 2 on CIFAR-100 and DermaMNIST; the ablations; and finally a check that every teacher has its evaluation and profiling record. Every step is resumable: finished runs are skipped, and interrupted runs resume from their last five-epoch checkpoint on Google Drive. An exhausted quota therefore still leaves complete seed-0 results for all datasets.
+6. **RetinaMNIST at $64^2$.** RetinaMNIST is small (1,080 training images) but has the most views (16) and epochs (100). Its teacher was fine-tuned and cached on the T4 at $128^2$-bank resolution, and its TAs and students are trained at $64^2$ (64 tokens). The grid was first started on the laptop CPU, but the laptop's 8 GB of RAM repeatedly ran out of memory, so the final RetinaMNIST runs were trained on the Colab A100 (below); the local CPU runs were discarded.
+7. **Priority queue.** The GPU queue (`scripts/t4_queue.sh`, later `scripts/gpu_queue.sh`) runs, in order: the attention-scaling benchmark; seed 0 of the complete pipeline (teacher, TAs, core grid) on CIFAR-100, DermaMNIST, ChestMNIST and Tiny-ImageNet; seed 1 on all four; seed 2 on CIFAR-100 and DermaMNIST; the ablations; and finally a check that every teacher has its evaluation and profiling record. Every step is resumable: finished runs are skipped, and interrupted runs resume from their last five-epoch checkpoint on Google Drive. An exhausted quota therefore still leaves complete seed-0 results for all datasets.
 
 **Table 3.4.** Final experimental grid (number of training runs, excluding teachers).
 
 | Dataset | Device | TAs | Core runs / seed | Seeds | Core student runs | Ablation runs | Total |
 |---|---|---|---|---|---|---|---|
-| CIFAR-100 | T4 | 2 | 11 | 3 | 33 | 24 (A1: 10, A2: 4, A3: 3, A4: 6, TA-CE: 1) | 59 |
-| Tiny-ImageNet | T4 | 2 | 11 | 2 | 22 | — | 24 |
-| ChestMNIST | T4 | 2 | 11 | 2 | 22 | — | 24 |
-| DermaMNIST | T4 | 2 | 11 | 3 | 33 | — | 35 |
-| RetinaMNIST | laptop CPU | 2 | 11 | 3 | 33 | — | 35 |
+| CIFAR-100 | T4 / A100 | 2 | 11 | 3 | 33 | 24 (A1: 10, A2: 4, A3: 3, A4: 6, TA-CE: 1) | 59 |
+| Tiny-ImageNet | A100 | 2 | 11 | 2 | 22 | — | 24 |
+| ChestMNIST | A100 | 2 | 11 | 2 | 22 | — | 24 |
+| DermaMNIST | T4 / A100 | 2 | 11 | 3 | 33 | — | 35 |
+| RetinaMNIST | A100 | 2 | 11 | 3 | 33 | — | 35 |
 | **Total** | | **10** | | | **143** | **24** | **177** |
 
-In addition, five teachers are fine-tuned and cached (on the T4), and the ten TAs are cached.
+In addition, five teachers are fine-tuned and cached (CIFAR-100, DermaMNIST and RetinaMNIST on the T4; Tiny-ImageNet and ChestMNIST on the A100), and the ten TAs are cached. *Device* is where the runs were trained; all latency measurements use the T4 and the laptop CPU in isolation (Section 3.10.5).
 
 **Consequences.** The reduced budgets lower the absolute accuracy of all students compared with longer schedules [@beyer2022patient]. Since every configuration within a dataset shares exactly the same budget, view bank and caches, the *comparisons* between configurations, which are the object of this study, remain controlled. Two seeds on ChestMNIST and Tiny-ImageNet reduce the power of seed-level tests there. Per-sample McNemar tests and bootstrap intervals compensate in part, since they draw on 10,000–22,000 test images. RetinaMNIST at $64^2$ falls in the 64-token regime, so DermaMNIST is the only main-grid dataset with 256 tokens. These consequences are revisited in the discussion of threats to validity (Chapter 5).
 
@@ -577,17 +577,18 @@ In addition, five teachers are fine-tuned and cached (on the T4), and the ten TA
 |---|---|---|
 | Google Colab, CPU-only runtime (free) | about 12 GB RAM | dataset download, view-bank construction, statistics; output written to Google Drive |
 | Google Colab, NVIDIA T4 runtime (free tier) | 16 GB GPU memory, about 12 GB host RAM; about 4 h per session under a daily quota | teacher fine-tuning and caching; TA and student training (four datasets); GPU profiling; GPU attention benchmark |
-| Laptop (local) | Intel Core i5-8350U (4 cores / 8 threads, 1.7 GHz base), 8 GB RAM, no discrete GPU, Linux | RetinaMNIST TAs and students; CPU latency profiling (edge proxy); CPU attention benchmark (4 threads); analysis, figures and writing |
+| Google Colab Pro, NVIDIA A100 runtime | 40 GB or 80 GB GPU memory, High-RAM host; compute units | remaining seeds, Tiny-ImageNet, ChestMNIST and RetinaMNIST grids, ablations; six dataset lanes run concurrently on one GPU (about 2× more cost-effective than the T4); latency is *not* measured here because the lanes share the GPU |
+| Laptop (local) | Intel Core i5-8350U (4 cores / 8 threads, 1.7 GHz base), 8 GB RAM, no discrete GPU, Linux | CPU latency profiling (edge proxy); CPU attention benchmark (4 threads); analysis, figures and writing |
 | Storage | Google Drive (`MyDrive/vitkd`) | view banks, checkpoints, caches and results shared between runtimes |
 | Software | Python 3.12, PyTorch 2.x (SDPA kernels), timm, medmnist, NumPy, SciPy, scikit-learn | all experiments |
 
-The laptop's 8 GB of RAM constrains local runs. RetinaMNIST's bank at $64^2$ (1,080 images × 16 views), its caches and the models fit comfortably, but only one training process is run at a time.
+The laptop's 8 GB of RAM constrains local work: an attempt to train the RetinaMNIST grid locally was stopped after repeated out-of-memory events, and the laptop was then used only for profiling, analysis and writing. The free T4 quota was exhausted after the first session, so the study moved to Colab Pro, where the A100 runs several dataset lanes in parallel; run locks let two lanes share one run list.
 
 ## 3.14 Reproducibility
 
 Several measures make the study reproducible.
 
-- **Code and configuration.** All code is in the `vitkd/` package of the project repository: data and view bank, models, losses, metrics, training, caching, grid and efficiency profiling. The analysis scripts are in `analysis/`. The complete grid of a dataset is produced by one command (`python -m vitkd.grid --dataset <name> --stage all`), and the GPU queue by `scripts/t4_queue.sh`.
+- **Code and configuration.** All code is in the `vitkd/` package of the project repository: data and view bank, models, losses, metrics, training, caching, grid and efficiency profiling. The analysis scripts are in `analysis/`. The complete grid of a dataset is produced by one command (`python -m vitkd.grid --dataset <name> --stage all`), and the GPU queue by `scripts/gpu_queue.sh` (parallel per-dataset lanes).
 - **Determinism of data.** Validation splits and view banks are generated from fixed seeds, and MedMNIST splits are official. The view bank and caches are shared by all runs of a dataset.
 - **Seeds.** Every run is seeded (Section 3.9.4), and its seed is part of its name. GPU kernels are not forced into deterministic mode, so re-runs agree up to floating-point non-determinism.
 - **Run records.** Every run writes a `result.json` file with its full argument list, epoch count, parameter count, training time, per-epoch log, validation and test metrics, CKA values and efficiency profile. It also writes its test logits (fp16) to the results directory. All tables, figures and statistical tests are regenerated from these files, and no number is typed by hand.
@@ -596,4 +597,4 @@ Several measures make the study reproducible.
 
 ## 3.15 Chapter Summary
 
-This chapter presented a controlled factorial study of ViT distillation. A ViT-B/16 teacher is compressed about 31× into a 2.7M-parameter plain-ViT student, directly or through a 10.7M-parameter assistant, with output or output + feature knowledge, and with standard, Linformer or Performer attention, on two natural-image and three medical datasets. A cached view bank makes the distillation consistent and offline, so the teacher is never run during student training. The loss functions, the pipeline, the hyper-parameters, the metrics (predictive, clinical, calibration, representational and efficiency) and the statistical protocol were defined exactly as implemented. The compute budget was described honestly: the original design of about 350 runs was reduced to 177 runs that fit the free-tier T4 and a laptop CPU, while every planned comparison stays within a complete factorial cell. Chapter 4 reports the results of this design.
+This chapter presented a controlled factorial study of ViT distillation. A ViT-B/16 teacher is compressed about 31× into a 2.7M-parameter plain-ViT student, directly or through a 10.7M-parameter assistant, with output or output + feature knowledge, and with standard, Linformer or Performer attention, on two natural-image and three medical datasets. A cached view bank makes the distillation consistent and offline, so the teacher is never run during student training. The loss functions, the pipeline, the hyper-parameters, the metrics (predictive, clinical, calibration, representational and efficiency) and the statistical protocol were defined exactly as implemented. The compute budget was described honestly: the original design of about 350 runs was reduced to 177 runs that fit a free-tier T4 session and a modest Colab Pro A100 budget, while every planned comparison stays within a complete factorial cell. Chapter 4 reports the results of this design.

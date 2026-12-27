@@ -41,11 +41,19 @@ def _legend_handles():
 
 
 def fig_attention_scaling(results, out):
-    files = sorted(Path(results, "bench").glob("attention_*.json"))
+    # one panel per device: laptop CPU, T4, A100 (the 80GB card; the 40GB run duplicates it)
+    want = [("attention_cpu_*.json", "Laptop CPU (i5-8350U, 4 threads, fp32)"),
+            ("attention_gpu_t4.json", "NVIDIA T4 (fp16)"),
+            ("attention_gpu_*A100*80GB*.json", "NVIDIA A100 (fp16)")]
+    files, titles = [], []
+    for pat, title in want:
+        hit = sorted(Path(results, "bench").glob(pat))
+        if hit:
+            files.append(hit[0]); titles.append(title)
     if not files:
         return
     fig, axes = plt.subplots(1, len(files), figsize=(3.3 * len(files), 2.6), squeeze=False)
-    for ax, f in zip(axes[0], files):
+    for ax, f, title in zip(axes[0], files, titles):
         d = json.load(open(f))
         df = pd.DataFrame(d["rows"])
         for attn, lab in [("naive", "Softmax (naive)"), ("std", "Softmax (fused SDPA)"),
@@ -55,7 +63,7 @@ def fig_attention_scaling(results, out):
         ax.set_xscale("log", base=2); ax.set_yscale("log"); _plain_log(ax, "y")
         ax.set_xticks([64, 256, 1024, 4096]); ax.set_xticklabels(["64", "256", "1024", "4096"])
         ax.set_xlabel("tokens n"); ax.set_ylabel("latency (ms, batch 1)")
-        ax.set_title(d["info"]["device"], fontsize=8)
+        ax.set_title(title, fontsize=8)
     axes[0][0].legend(fontsize=7, frameon=False)
     fig.savefig(out / "attention_scaling.pdf"); fig.savefig(out / "attention_scaling.png")
     plt.close(fig)

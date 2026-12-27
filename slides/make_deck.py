@@ -220,7 +220,7 @@ bullets(s, Inches(9.1), Inches(1.6), Inches(3.9), Inches(5), [
     "Metrics: top-1/5, macro-F1, bal. acc, AUROC, mAP, QWK, NLL, ECE, Brier, CKA",
     "Efficiency: params, MB, GFLOPs, T4 & CPU latency, memory",
     "Stats: mean±std, paired t, McNemar, bootstrap CI, Holm",
-    "Compute: Colab free T4 + laptop CPU (i5-8350U)",
+    "Compute: Colab T4 + A100 (training); T4 & laptop CPU (latency)",
 ], 14)
 
 # 7-9 results slides (figures + key numbers filled by the results pass) ---------
@@ -233,7 +233,7 @@ picture(s, FIG / "main_table.png", Inches(0.5), Inches(1.5), w=Inches(8.4))
 bullets(s, Inches(9.1), Inches(1.6), Inches(3.9), Inches(5), g("rq2_bullets", ["[results pending]"]), 15)
 
 s = new_slide("RQ3 · Efficient-attention students inside KD", "Results")
-picture(s, FIG / "attention_scaling.png", Inches(0.5), Inches(1.5), h=Inches(5.2))
+picture(s, FIG / "attention_scaling.png", Inches(0.4), Inches(1.7), w=Inches(7.0))
 bullets(s, Inches(7.6), Inches(1.6), Inches(5.3), Inches(5), g("rq3_bullets", ["[results pending]"]), 15)
 
 s = new_slide("Accuracy–efficiency trade-off", "Results")
@@ -245,7 +245,7 @@ picture(s, FIG / "stats_table.png", Inches(0.5), Inches(1.5), w=Inches(7.6))
 bullets(s, Inches(8.4), Inches(1.6), Inches(4.6), Inches(5), g("rq4_bullets", ["[results pending]"]), 15)
 
 s = new_slide("What does the student learn? Representations & ablations", "Analysis")
-picture(s, FIG / "cka_cifar100.png", Inches(0.5), Inches(1.5), h=Inches(4.9))
+picture(s, FIG / "cka_cifar100.png", Inches(0.4), Inches(1.5), w=Inches(6.3))
 bullets(s, Inches(6.9), Inches(1.6), Inches(6.0), Inches(5), g("ablation_bullets", ["[results pending]"]), 15)
 
 s = new_slide("RQ5 · Guidelines for distilling ViTs", "Conclusions")
@@ -258,7 +258,7 @@ box(s, Inches(0.6), Inches(1.6), Inches(4.0), Inches(5), "Contributions", "\n".j
     "First evaluation of Linformer/Performer students inside progressive KD",
     "Cross-domain evidence on 5 datasets", "Open-source code & results"])), GREEN)
 box(s, Inches(4.8), Inches(1.6), Inches(4.0), Inches(5), "Limitations", "\n".join(g("limitations", [
-    "Free-tier compute: short schedules, 2–3 seeds",
+    "Limited compute: short schedules, 2–3 seeds",
     "MedMNIST low-res substitutes for APTOS / CXR14 / ISIC",
     "Plain-ViT students instead of TinyViT/MobileViT",
     "Single teacher family (ViT-B/16)"])), ORANGE)

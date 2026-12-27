@@ -28,10 +28,27 @@
   "Tiny-ImageNet: best KD − CE = +7.6 pts",
   "ChestMNIST: best KD − CE = +6.7 pts",
   "DermaMNIST: best KD − CE = +1.1 pts",
-  "RetinaMNIST: best KD − CE = +0.1 pts"
+  "RetinaMNIST: best KD − CE = +0.1 pts",
+  "Effect size tracks training-set size: ChestMNIST (78k) ≈ natural images; Derma (7k) / Retina (1k) gain little, and progressive KD becomes neutral-to-helpful"
  ],
  "pareto_bullets": [
   "At a fixed size, the distillation protocol moves accuracy more than 4× more parameters",
-  "Pareto front: std student with direct output+feature KD; Linformer for CPU deployment"
+  "Pareto front (CIFAR-100): nano + direct feature KD (0.85M), std + direct feature KD + attention transfer (2.7M), teacher; Linformer for CPU deployment"
+ ],
+ "ablation_bullets": [
+  "A1 capacity gap: nano (100×) progressive − direct = -2.7 pts → a larger gap does not help TAKD",
+  "A2 attention transfer: +2.4 pts (best student 64.3%), +2.8 progressive",
+  "A3 temperature: T = 2–8 within 0.5 pts; T = 4 best, T = 1 worst",
+  "A4 Linformer rank k: 59.9 → 61.8% (k = 8 → 64); full rank = std. Performer m: no trend, ≥4 pts below std",
+  "CKA (last block): CE 0.19 · output KD 0.20 · output+feature KD 0.43 — hints transfer the representation"
+ ],
+ "guidelines": [
+  "Distil DIRECTLY from the strongest teacher, with cached, view-consistent targets (teacher runs once)",
+  "Always add pooled-feature hints (+4–6 pts on natural images) and attention transfer (+2.4 pts)",
+  "Skip a from-scratch teacher assistant unless it is much stronger than the student, bridges an architecture/input mismatch (Linformer on DermaMNIST: +3.0), or the dataset is small",
+  "GPU: use fused softmax attention. CPU & >1000 tokens: Linformer (rank ≥ n/4), 3.2× faster at 4096 tokens. Prefer Linformer over Performer",
+  "KD halves calibration error on large datasets (ECE 25.5 → 11.1 on CIFAR-100)",
+  "Small medical datasets: invest in student pretraining before tuning the KD protocol",
+  "Recommended 2.7M student: 64.3% on CIFAR-100 — 95× fewer FLOPs, 42× faster on CPU than the teacher"
  ]
 }

@@ -343,12 +343,12 @@ Student, Performer    & 2.71  & 10.5  & 0.38  & 10.68 & 6{,}233 & 16.9  & 1277 \
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{attention_scaling.pdf}
-\caption{Batch-1 latency of a 6-block, $d=192$ student versus sequence length for naive and fused softmax attention, Linformer ($k=64$) and Performer ($m=64$).}
+\includegraphics[width=\textwidth]{attention_scaling.pdf}
+\caption{Batch-1 latency of a 6-block, $d=192$ student versus sequence length on a laptop CPU, a T4 and an A100, for naive and fused softmax attention, Linformer ($k=64$) and Performer ($m=64$).}
 \label{fig:scaling}
 \end{figure}
 
-The student needs 95$\times$ fewer FLOPs than the teacher, is 42$\times$ faster on the laptop CPU (10.0 vs.\ 420\,ms) and has 43$\times$ higher T4 throughput (Table~\ref{tab:efficiency}); batch-1 GPU latency improves only 3.3$\times$, because a 3\,ms forward pass is dominated by kernel-launch overhead. At 64 tokens, linear attention brings no benefit: Linformer is on a par with fused softmax attention and Performer is 1.7$\times$ (CPU) to 3.6$\times$ (T4) slower. The scaling benchmark (Fig.~\ref{fig:scaling}) locates the crossover: on the CPU, Linformer and Performer overtake fused attention between 256 and 1024 tokens and are 3.2$\times$ (208 vs.\ 672\,ms) and 2.7$\times$ faster at 4096 tokens. On the T4, fused attention is flat up to 1024 tokens; only at 4096 tokens is Linformer faster (6.4 vs.\ 9.8\,ms), while Performer remains slower. Naive attention grows from 4.5 to 41.5\,ms.
+The student needs 95$\times$ fewer FLOPs than the teacher, is 42$\times$ faster on the laptop CPU (10.0 vs.\ 420\,ms) and has 43$\times$ higher T4 throughput (Table~\ref{tab:efficiency}); batch-1 GPU latency improves only 3.3$\times$, because a 3\,ms forward pass is dominated by kernel-launch overhead. At 64 tokens, linear attention brings no benefit: Linformer is on a par with fused softmax attention and Performer is 1.7$\times$ (CPU) to 3.6$\times$ (T4) slower. The scaling benchmark (Fig.~\ref{fig:scaling}) locates the crossover: on the CPU, Linformer and Performer overtake fused attention between 256 and 1024 tokens and are 3.2$\times$ (208 vs.\ 672\,ms) and 2.7$\times$ faster at 4096 tokens. On the T4, fused attention is flat up to 1024 tokens; only at 4096 tokens is Linformer faster (6.4 vs.\ 9.8\,ms), while Performer remains slower; on the A100, fused attention stays at 3.3--3.5\,ms up to 4096 tokens and neither linear variant is ever faster. Naive attention grows from 4.5 to 41.5\,ms on the T4.
 
 \begin{figure}[t]
 \centering

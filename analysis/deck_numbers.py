@@ -78,8 +78,40 @@ def main():
     N["rq4_bullets"] = [f"{DS_NAME[ds]}: best KD − CE = "
                         f"{val(ds, 'std', 'direct', 'output+feature') - val(ds, 'std', 'none', 'none'):+.1f} pts"
                         for ds in dss if not np.isnan(val(ds, "std", "direct", "output+feature"))]
+    N["rq4_bullets"].append("Effect size tracks training-set size: ChestMNIST (78k) ≈ natural images; "
+                            "Derma (7k) / Retina (1k) gain little, and progressive KD becomes neutral-to-helpful")
     N["pareto_bullets"] = ["At a fixed size, the distillation protocol moves accuracy more than 4× more parameters",
-                           "Pareto front: std student with direct output+feature KD; Linformer for CPU deployment"]
+                           "Pareto front (CIFAR-100): nano + direct feature KD (0.85M), std + direct feature KD + "
+                           "attention transfer (2.7M), teacher; Linformer for CPU deployment"]
+
+    # ablations (CIFAR-100)
+    def v_all(size, attn, strat, kn, ds="cifar100"):
+        r = s_all[(s_all.dataset == ds) & (s_all["size"] == size) & (s_all.attn == attn)
+                  & (s_all.strategy == strat) & (s_all.knowledge == kn)]
+        return float(r["test_top1_mean"].iloc[0]) if len(r) else np.nan
+    nd, npg = v_all("nano", "std", "direct", "output+feature"), v_all("nano", "std", "progressive", "output+feature")
+    atd, atp = v_all("s", "std", "direct", "output+feature+AT"), v_all("s", "std", "progressive", "output+feature+AT")
+    fd = val("cifar100", "std", "direct", "output+feature")
+    ab = []
+    if not np.isnan(nd):
+        ab.append(f"A1 capacity gap: nano (100×) progressive − direct = {npg - nd:+.1f} pts → a larger gap does not help TAKD")
+    if not np.isnan(atd):
+        ab.append(f"A2 attention transfer: +{atd - fd:.1f} pts (best student {atd:.1f}%), +"
+                  f"{atp - val('cifar100', 'std', 'progressive', 'output+feature'):.1f} progressive")
+    ab += ["A3 temperature: T = 2–8 within 0.5 pts; T = 4 best, T = 1 worst",
+           "A4 Linformer rank k: 59.9 → 61.8% (k = 8 → 64); full rank = std. Performer m: no trend, ≥4 pts below std",
+           "CKA (last block): CE 0.19 · output KD 0.20 · output+feature KD 0.43 — hints transfer the representation"]
+    N["ablation_bullets"] = ab
+    N["guidelines"] = [
+        "Distil DIRECTLY from the strongest teacher, with cached, view-consistent targets (teacher runs once)",
+        "Always add pooled-feature hints (+4–6 pts on natural images) and attention transfer (+2.4 pts)",
+        "Skip a from-scratch teacher assistant unless it is much stronger than the student, bridges an "
+        "architecture/input mismatch (Linformer on DermaMNIST: +3.0), or the dataset is small",
+        "GPU: use fused softmax attention. CPU & >1000 tokens: Linformer (rank ≥ n/4), 3.2× faster at 4096 tokens. "
+        "Prefer Linformer over Performer",
+        "KD halves calibration error on large datasets (ECE 25.5 → 11.1 on CIFAR-100)",
+        "Small medical datasets: invest in student pretraining before tuning the KD protocol",
+        f"Recommended 2.7M student: {atd:.1f}% on CIFAR-100 — 95× fewer FLOPs, 42× faster on CPU than the teacher"]
     json.dump(N, open(ROOT / "slides" / "numbers.json", "w"), indent=1, ensure_ascii=False)
     print(json.dumps(N, indent=1, ensure_ascii=False))
 

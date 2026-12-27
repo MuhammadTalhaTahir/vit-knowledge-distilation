@@ -116,7 +116,7 @@ def fig_pareto(summ, teachers, out, xkey="params_m_mean", xlabel="parameters (M,
             t = teachers[ds]
             ax.scatter(t["efficiency"]["params_m"], t["test"][pm], marker="*", s=60, color="crimson", label="teacher")
         ax.set_xscale("log"); _plain_log(ax, "x")
-        ax.set_title(DS_NAME[ds]); ax.set_xlabel(xlabel); ax.set_ylabel(pm)
+        ax.set_title(DS_NAME[ds]); ax.set_xlabel(xlabel); ax.set_ylabel({"top1": "top-1 (%)", "auroc": "AUROC (%)"}.get(pm, pm))
     fig.legend(handles=_legend_handles(), loc="upper center", ncol=7, frameon=False,
                bbox_to_anchor=(0.5, 1.1), fontsize=7, handletextpad=0.2, columnspacing=0.8)
     fig.savefig(out / f"{fname}.pdf"); fig.savefig(out / f"{fname}.png"); plt.close(fig)

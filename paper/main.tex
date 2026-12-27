@@ -1,7 +1,8 @@
 % ===========================================================================
 %  Progressive Knowledge Distillation with Efficient Attention for
 %  Compressing Vision Transformers -- Springer LNCS manuscript
-%  Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%  Build: latexmk -pdf main     (tables in generated/ come from
+%         python analysis/aggregate.py && python analysis/paper_tables.py)
 % ===========================================================================
 \documentclass[runningheads]{llncs}
 
@@ -17,9 +18,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xspace}
 
-% Placeholder for numbers that are not yet available (filled from results/).
-\newcommand{\res}[1]{\textcolor{red}{[#1]}}
 \graphicspath{{../analysis/figures/}}
+\setlength{\emergencystretch}{2.5em}
+\hyphenation{Tiny-Image-Net Chest-MNIST Derma-MNIST Retina-MNIST Med-MNIST Lin-former Per-former}
 
 % Notation helpers
 \newcommand{\R}{\mathbb{R}}
@@ -32,25 +33,23 @@
 \newcommand{\softmax}{\operatorname{softmax}}
 \newcommand{\eg}{e.g.,\xspace}
 \newcommand{\ie}{i.e.,\xspace}
+% expandable input (primitive) so generated rows can sit before \bottomrule
+\makeatletter\newcommand{\gentab}[1]{\@@input generated/#1.tex }\makeatother
 
 \begin{document}
 
 \title{Progressive Knowledge Distillation with Efficient Attention for Compressing Vision Transformers: A Cross-Domain Study on Natural and Medical Images}
 \titlerunning{Progressive KD with Efficient Attention for ViT Compression}
 
-\author{Muhammad Talha Tahir \and Syed Khaldoon Khurshid}
-\authorrunning{M.\,T. Tahir and S.\,K. Khurshid}
+\author{Muhammad Talha Tahir \and Syed Khaldoon Khurshid \and Muhammad Usman Ghani Khan}
+\authorrunning{M.\,T. Tahir et al.}
 \institute{Department of Computer Science, University of Engineering and Technology, Lahore, Pakistan}
 
 \maketitle
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\small\textbf{Draft status (26 Dec 2026).} This draft reports the experiments completed so far: the attention-scaling benchmarks (T4, laptop CPU), all teachers that have been fine-tuned, and the complete CIFAR-100 grid for seed~0 (11 student and 2 assistant runs), plus early RetinaMNIST runs. Seeds 1--2, Tiny-ImageNet, ChestMNIST, the DermaMNIST students and the ablations are still running; numbers that are not yet available are shown as \res{red placeholders}, and all conclusions are provisional.}}
-\end{center}
-
 % ---------------------------------------------------------------------------
 \begin{abstract}
-Vision Transformers (ViTs) deliver state-of-the-art accuracy, but their size and the quadratic cost of self-attention make them hard to deploy on edge and point-of-care devices. Knowledge distillation (KD) is the standard remedy, yet three questions remain open for ViTs: whether \emph{progressive} distillation through a teacher assistant outperforms direct distillation when the capacity gap is large, whether hidden-feature supervision adds to logit matching, and whether students with linear-complexity attention (Linformer, Performer) retain the distilled knowledge. We study them in a controlled factorial design that crosses distillation strategy, knowledge type and student attention on two natural-image benchmarks (CIFAR-100, Tiny-ImageNet) and three medical tasks (chest X-ray multi-label diagnosis, dermoscopic lesion classification, diabetic-retinopathy grading). An ImageNet-21k pretrained ViT-B/16 teacher (86M parameters) is compressed 32$\times$ into a 2.7M-parameter ViT student, directly or through a 10.7M-parameter assistant. To make $\approx$180 training runs affordable on a free-tier T4 GPU and a laptop CPU, we introduce a \emph{view-bank} protocol for consistent offline KD: a fixed set of augmented views is generated once and the teacher's logits, pooled hidden states and attention maps are cached, so teacher and student always see the same view and the teacher is never run during student training. On CIFAR-100, logit-plus-feature distillation improves the student by 7.0--8.6 points over supervised training for all three attention types and halves its calibration error, whereas progressive distillation is consistently \emph{worse} than direct distillation (by 0.5--3.2 points), because an assistant trained from scratch is itself a weak teacher. Linformer students lose only 0.8 points relative to softmax attention and are 3.2$\times$ faster on a laptop CPU at 4096 tokens, while Performer students lose 6.0 points. We report accuracy, AUROC, calibration, representation similarity, efficiency and per-sample significance tests, and derive practical guidelines for compressing ViTs.
+Vision Transformers (ViTs) are accurate but too large and slow for edge and point-of-care devices. We study three open questions in compressing them by knowledge distillation (KD): whether progressive distillation through a teacher assistant beats direct distillation, whether hidden-feature supervision adds to logit matching, and whether students with linear-complexity attention (Linformer, Performer) retain the distilled knowledge. A factorial design crosses these factors on two natural-image datasets (CIFAR-100, Tiny-ImageNet) and three medical ones (ChestMNIST, DermaMNIST, RetinaMNIST), compressing an 86M-parameter ViT-B/16 teacher 32$\times$ into a 2.7M-parameter student, directly or through a 10.7M-parameter assistant. A cached view-bank protocol keeps teacher and student views consistent without running the teacher during student training, which makes 177 training runs affordable. Direct logit-plus-feature KD is the most reliable recipe: it improves the student by 7.6 points on both natural datasets and by 6.7 AUROC points on ChestMNIST, closes up to 79\% of the teacher--student gap and halves the calibration error on natural images; attention transfer adds a further 2.4 points. Progressive KD is significantly worse on CIFAR-100 (by 0.7--3.8 points), neutral on Tiny-ImageNet and on the medical tasks, and clearly helps only Linformer students on DermaMNIST (+3.0 points), because an assistant trained from scratch is barely stronger than the student. Linformer students lose about one point and are 3.2$\times$ faster on a CPU at 4096 tokens; Performer students lose 2--6 points. We derive practical guidelines for compressing ViTs.
 \keywords{Knowledge distillation \and Vision Transformer \and Model compression \and Teacher assistant \and Efficient attention \and Medical image classification}
 \end{abstract}
 
@@ -58,325 +57,170 @@ Vision Transformers (ViTs) deliver state-of-the-art accuracy, but their size and
 \section{Introduction}
 \label{sec:intro}
 
-Vision Transformers~\cite{dosovitskiy2021vit} and their hierarchical successors~\cite{liu2021swin} have become the dominant backbone for image recognition and are increasingly used in medical image analysis~\cite{shamshad2023transformers}. Their strength comes at a cost: a ViT-B/16 has 86M parameters and performs on the order of $17.6$ GMACs per $224^2$ image, and the self-attention at its core scales quadratically with the number of tokens~\cite{vaswani2017attention}. Such models are difficult to deploy on mobile phones, embedded devices or portable diagnostic equipment, where memory, latency and energy are limited and where, in clinical settings, reliability matters as much as accuracy.
+Vision Transformers~\cite{dosovitskiy2021vit} and their hierarchical successors~\cite{liu2021swin} have become the dominant backbone for image recognition and are increasingly used in medical image analysis~\cite{shamshad2023transformers}. A ViT-B/16, however, has 86M parameters and needs about 17.6 GMACs per $224^2$ image, and its self-attention scales quadratically with the number of tokens~\cite{vaswani2017attention}. Such models are hard to deploy on mobile, embedded or portable diagnostic devices, where memory, latency and energy are limited and where reliability matters as much as accuracy.
 
-Knowledge distillation (KD)~\cite{hinton2015distilling} trains a small \emph{student} to imitate a large \emph{teacher}, and it is the most widely used way to obtain compact ViTs~\cite{touvron2021deit,wu2022tinyvit}. Most KD pipelines are \emph{direct}: the student learns from the teacher in a single step. Yet a strong teacher is not always a good teacher. When the capacity gap is large, students can fail to absorb the teacher's function~\cite{cho2019efficacy,stanton2021does}. Teacher-assistant KD (TAKD)~\cite{mirzadeh2020takd} and its densely guided extension~\cite{son2021dgkd} bridge this gap with an intermediate-size assistant, but these results were obtained with convolutional networks. Whether the same holds for ViTs, which lack convolutional inductive biases and are notoriously data-hungry when trained from scratch~\cite{touvron2021deit,steiner2022augreg}, is not established.
+Knowledge distillation (KD)~\cite{hinton2015distilling} trains a small \emph{student} to imitate a large \emph{teacher} and is the most common way to obtain compact ViTs~\cite{touvron2021deit,wu2022tinyvit}. Most pipelines are \emph{direct}. When the capacity gap is large, however, students may fail to absorb the teacher's function~\cite{cho2019efficacy,stanton2021does}, and teacher-assistant KD (TAKD)~\cite{mirzadeh2020takd,son2021dgkd} bridges the gap with an intermediate-size assistant. These results were obtained with CNNs; whether they hold for ViTs, which lack convolutional inductive biases and are data-hungry when trained from scratch~\cite{touvron2021deit,steiner2022augreg}, is not established. Two further aspects are under-explored: the \emph{type of knowledge} (feature hints~\cite{romero2015fitnets} and attention transfer~\cite{zagoruyko2017attention} inside a progressive ViT pipeline) and the \emph{student's attention mechanism}, since linear attention such as Linformer~\cite{wang2020linformer} and Performer~\cite{choromanski2021performer} has been combined with KD mainly for language models~\cite{brown2023efficient}. Finally, almost all KD studies use natural images only, although medical imaging is one of the domains that most needs compact, well-calibrated models.
 
-Two further aspects are under-explored. First, the \emph{type of knowledge}: feature-based hints~\cite{romero2015fitnets} and attention transfer~\cite{zagoruyko2017attention} are known to help CNN students, but their value inside a \emph{progressive} ViT pipeline, where the assistant's features are themselves distilled, has not been measured. Second, the \emph{student's attention mechanism}: linear-complexity approximations such as Linformer~\cite{wang2020linformer} and Performer~\cite{choromanski2021performer} remove the quadratic bottleneck, but they were developed and evaluated mainly in NLP, and their interaction with KD has been studied only for language models~\cite{brown2023efficient}. Finally, almost all KD studies are confined to natural-image benchmarks, although medical imaging is one of the domains that most needs compact, well-calibrated models.
-
-This paper addresses these gaps with a controlled, cross-domain experimental study. Our contributions are:
+Our contributions are:
 \begin{enumerate}
-  \item \textbf{A controlled factorial study of ViT distillation.} For standard-attention students we cross two distillation strategies (direct, progressive) with two knowledge types (output logits, logits plus hidden features); Linformer and Performer students are distilled with the stronger logit-plus-feature objective, directly and progressively; every attention type also has a supervised baseline. This gives 11 student runs per seed, repeated with three seeds (CIFAR-100, DermaMNIST, RetinaMNIST) or two seeds (Tiny-ImageNet, ChestMNIST). Ablations on CIFAR-100 cover the capacity gap, attention-map transfer, the KD temperature and the efficient-attention rank.
-  \item \textbf{Consistent offline KD through a cached view bank.} We pre-generate a fixed bank of augmented views per training image and cache the teacher's (and later the assistant's) logits, pooled hidden states and CLS attention once. Teacher and student therefore always see the same view, which Beyer et al.~\cite{beyer2022patient} identify as essential, and the 86M-parameter teacher is never evaluated during the $\approx$180 student and assistant runs, which makes the study feasible on a free-tier T4 GPU and a laptop CPU.
-  \item \textbf{Efficient-attention students inside KD pipelines.} To our knowledge, this is the first systematic evaluation of Linformer and Performer ViT students under both direct and progressive distillation, complemented by an attention-scaling benchmark from 64 to 4096 tokens on a GPU and on a laptop CPU used as an edge proxy.
-  \item \textbf{A cross-domain evaluation with clinical metrics.} Besides top-1 accuracy, we report macro-F1, balanced accuracy, AUROC, mAP, quadratic-weighted $\kappa$, calibration (ECE, NLL, Brier) and representation similarity (CKA), together with paired significance tests, on natural images and on three medical tasks (multi-label chest X-ray, dermoscopy, retinal grading).
-  \item \textbf{Practical guidelines and open code.} From Pareto analyses of accuracy versus size and latency we distil recommendations on which strategy, knowledge type and attention mechanism to use, and we release the full pipeline, configurations and per-run results.
+  \item \textbf{A controlled factorial study of ViT distillation} crossing strategy (direct, progressive), knowledge (output, output + feature) and student attention (standard, Linformer, Performer), with supervised baselines: 11 student runs per seed, three seeds on CIFAR-100, DermaMNIST and RetinaMNIST and two on Tiny-ImageNet and ChestMNIST, plus ablations on the capacity gap, attention transfer, temperature and attention rank (177 runs in total).
+  \item \textbf{Consistent offline KD with a cached view bank.} The teacher's and assistant's logits, pooled hidden states and attention maps are cached once on a fixed bank of augmented views, so teacher and student always see the same view~\cite{beyer2022patient} and the 86M-parameter teacher is never run during student training.
+  \item \textbf{Efficient-attention students inside KD pipelines}, evaluated under both direct and progressive distillation and complemented by a 64--4096-token scaling benchmark on a GPU and a laptop CPU.
+  \item \textbf{A cross-domain evaluation with clinical metrics} (AUROC, mAP, macro-F1, balanced accuracy, quadratic-weighted $\kappa$), calibration and CKA similarity, with per-sample significance tests and Holm correction, and practical guidelines derived from it. Code, configurations and per-run results are released.
 \end{enumerate}
-
-The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the method, Section~\ref{sec:setup} the experimental setup, Section~\ref{sec:results} the results, Section~\ref{sec:discussion} discusses them, and Section~\ref{sec:conclusion} concludes.
 
 % ===========================================================================
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Knowledge distillation.}
-Hinton et al.~\cite{hinton2015distilling} proposed training a student on the temperature-softened output distribution of a teacher, whose ``dark knowledge'' about inter-class similarity is richer than one-hot labels. This response-based KD has been extended in many directions~\cite{gou2021survey}: decoupling and rescaling the target and non-target terms (\eg TopKD~\cite{wang2025topkd}), transferring relations between samples~\cite{park2019relational}, and self-distillation, in which a model progressively refines its own targets (PS-KD~\cite{kim2021pskd}). Several studies question when KD actually works. Cho and Hariharan~\cite{cho2019efficacy} showed that more accurate teachers do not necessarily make better teachers and that the capacity gap can hurt the student; Stanton et al.~\cite{stanton2021does} found that students often fail to match their teachers even when they have enough capacity, and that the fidelity of the match depends strongly on the data seen during distillation. Beyer et al.~\cite{beyer2022patient} showed that KD works best when the teacher and student see \emph{consistent} augmented views and when training is long (``patient''); our view-bank protocol is designed around the first of these principles.
+Response-based KD~\cite{hinton2015distilling} transfers the teacher's softened output distribution and has been extended in many directions~\cite{gou2021survey}, including rescaled target terms~\cite{wang2025topkd}, relational KD~\cite{park2019relational} and self-distillation~\cite{kim2021pskd}. More accurate teachers are not always better teachers~\cite{cho2019efficacy}, students often fail to match teachers even with enough capacity~\cite{stanton2021does}, and KD works best with consistent teacher--student views and long schedules~\cite{beyer2022patient}. Feature-based KD supervises intermediate representations with hints~\cite{romero2015fitnets} or attention maps~\cite{zagoruyko2017attention}; for transformers, Lin et al.~\cite{lin2022targetaware} align features through a target-aware reconfiguration.
 
-\paragraph{Feature-based distillation.}
-FitNets~\cite{romero2015fitnets} introduced \emph{hints}: a regressor maps an intermediate student representation onto the teacher's, providing supervision beyond the output layer. Attention transfer~\cite{zagoruyko2017attention} matches normalized spatial attention maps instead. For transformers, the target-aware transformer~\cite{lin2022targetaware} aligns teacher and student features through an attention-based reconfiguration of the student's features. Feature KD is attractive for ViTs because all blocks share the token-sequence format, but it requires choosing the layers to match and handling different widths, which we do with linear projectors and layer-normalized targets (Section~\ref{sec:loss}).
-
-\paragraph{ViT compression and distillation.}
-Model compression is commonly achieved by pruning, quantization and distillation~\cite{han2016deepcompression,jacob2018quantization,gou2021survey}; pruning and quantization reduce the cost of a fixed architecture, whereas distillation trains a smaller architecture and is complementary to both. ViTs~\cite{dosovitskiy2021vit} need large-scale pretraining or strong augmentation and regularization to perform well~\cite{steiner2022augreg}. DeiT~\cite{touvron2021deit} showed that data-efficient ViTs can be trained on ImageNet-1k alone with the help of a distillation token and a CNN teacher. TinyViT~\cite{wu2022tinyvit} distils during large-scale pretraining and, like our approach, stores teacher predictions in advance so that the large teacher is not re-run. MobileViT~\cite{mehta2022mobilevit} combines convolutions and transformers into a mobile-friendly hybrid. These works focus on designing a strong student architecture; we instead keep the student family fixed and vary the \emph{distillation pipeline} and the \emph{attention mechanism} in a controlled way.
+\paragraph{ViT compression.}
+Pruning and quantization~\cite{han2016deepcompression,jacob2018quantization} reduce the cost of a fixed architecture, whereas distillation trains a smaller one and is complementary to both. DeiT~\cite{touvron2021deit} trains data-efficient ViTs with a distillation token; TinyViT~\cite{wu2022tinyvit} distils during pretraining and, like us, stores teacher predictions in advance; MobileViT~\cite{mehta2022mobilevit} designs a hybrid mobile backbone. These works design strong students; we keep the student family fixed and vary the distillation pipeline and the attention mechanism.
 
 \paragraph{Teacher assistants and progressive distillation.}
-Mirzadeh et al.~\cite{mirzadeh2020takd} showed that inserting an intermediate-size teacher assistant (TA) between a large teacher and a small student improves distillation when the capacity gap is large. DGKD~\cite{son2021dgkd} distils from all larger models in a chain of assistants at once and stochastically drops some of them to avoid error accumulation. CES-KD~\cite{amara2022ceskd} selects one teacher per sample according to a difficulty curriculum. Progressive, multi-stage distillation has also been used for blockwise CNN compression~\cite{lan2025counterclockwise}, GAN-based novelty detection~\cite{zhang2020pkdgan}, dense retrieval~\cite{lin2023prod}, layer-by-layer compression of language models~\cite{musaeus2025iskd} and robust vision--language models~\cite{zhang2025hkd4vlm}. None of these studies examine ViT students, efficient attention, or medical images, which is the setting we target.
+TAKD~\cite{mirzadeh2020takd} inserts an intermediate-size assistant; DGKD~\cite{son2021dgkd} distils from a chain of assistants at once, and CES-KD~\cite{amara2022ceskd} picks a teacher per sample by difficulty. Multi-stage distillation has also been used for blockwise CNN compression~\cite{lan2025counterclockwise}, novelty detection~\cite{zhang2020pkdgan}, dense retrieval~\cite{lin2023prod}, language models~\cite{musaeus2025iskd} and vision--language models~\cite{zhang2025hkd4vlm}, but not for ViT students with efficient attention or for medical images.
 
 \paragraph{Efficient attention.}
-Exact attention costs $O(n^2 d)$ time and $O(n^2)$ memory for $n$ tokens of width $d$. Linformer~\cite{wang2020linformer} observes that the attention matrix is approximately low rank and projects keys and values along the sequence axis to $k \ll n$ positions, giving $O(nkd)$ cost. Performer~\cite{choromanski2021performer} approximates the softmax kernel with positive orthogonal random features (FAVOR+), giving an unbiased estimate in $O(nmd)$ for $m$ features. Nyströmformer~\cite{xiong2021nystromformer} uses a Nyström approximation with landmark tokens; many other sparse, low-rank and kernel-based variants are reviewed by Tay et al.~\cite{tay2022efficient}. In parallel, IO-aware kernels such as FlashAttention~\cite{dao2022flashattention} make \emph{exact} attention much faster in practice; we therefore use PyTorch's fused scaled-dot-product attention as a strong standard baseline. Brown et al.~\cite{brown2023efficient} found that distillation into efficient-attention students (Longformer, Nyströmformer) is effective for NLP; we study the vision counterpart and add progressive pipelines.
+Linformer~\cite{wang2020linformer} projects keys and values to $k \ll n$ positions; Performer~\cite{choromanski2021performer} approximates the softmax kernel with random features; Nyströmformer~\cite{xiong2021nystromformer} and many other variants are surveyed in~\cite{tay2022efficient}. IO-aware kernels~\cite{dao2022flashattention} make exact attention fast in practice, so we use fused attention as a strong baseline. Distillation into efficient-attention students has been studied for NLP~\cite{brown2023efficient}.
 
-\paragraph{KD in medical imaging and MedMNIST.}
-Compact models are needed for point-of-care and on-device medical AI, and KD has been applied, for example, to efficient medical image segmentation~\cite{qin2021efficient}. Transformers are now common in medical imaging~\cite{shamshad2023transformers}, but systematic comparisons of KD strategies for medical ViTs are rare. MedMNIST v2~\cite{yang2023medmnist} provides standardized, pre-processed versions of public medical datasets with official splits, including ChestMNIST (NIH ChestX-ray14~\cite{wang2017chestxray}), DermaMNIST (HAM10000~\cite{tschandl2018ham10000,codella2019isic2018}) and RetinaMNIST (DeepDRiD~\cite{liu2022deepdrid}). Its higher-resolution release (MedMNIST+, $64^2$--$224^2$) has been used to benchmark CNNs and ViTs at reduced compute~\cite{doerrich2025medmnistplus}. We use these versions so that the three clinical tasks of our study remain reproducible within our compute budget.
+\paragraph{Medical imaging.}
+KD has been applied to efficient medical segmentation~\cite{qin2021efficient}, and transformers are now common in medical imaging~\cite{shamshad2023transformers}, but systematic KD comparisons for medical ViTs are rare. MedMNIST v2~\cite{yang2023medmnist} and its higher-resolution release~\cite{doerrich2025medmnistplus} provide standardized versions of public datasets with official splits, which we use.
 
 % ===========================================================================
 \section{Method}
 \label{sec:method}
 
-\subsection{Problem Setup and Notation}
-\label{sec:setup-notation}
-
-Let $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{N}$ be a training set with $C$ classes, where $y_i \in \{1,\dots,C\}$ for single-label tasks and $y_i \in \{0,1\}^C$ for multi-label tasks. A ViT with patch size $p$ splits an $H \times H$ image into $n = (H/p)^2$ patch tokens, prepends a learnable CLS token and adds learned positional embeddings, then applies $L$ pre-norm transformer blocks of width $d$ with $h$ heads; a linear head on the final layer-normalized CLS token produces logits $z \in \R^C$. We denote the teacher by $\T$, the teacher assistant by $\A$ and the student by $\Sm$, with widths $d_\T > d_\A > d_\Sm$. For a model $f$ and input $x$ we write $z^f(x)$ for its logits, $h^f_\ell(x) \in \R^{(n+1)\times d_f}$ for the token sequence after block $\ell$, and $a^f(x) \in \R^{\sqrt{n}\times\sqrt{n}}$ for the head-averaged attention of the CLS query over the patch tokens in the last block.
-
-The goal is to train a student that is as accurate as possible at a fixed, small budget of parameters and latency. We compare \emph{direct} distillation ($\T \rightarrow \Sm$) with \emph{progressive} distillation ($\T \rightarrow \A \rightarrow \Sm$), \emph{output} knowledge (logits) with \emph{output + feature} knowledge (logits and hidden states), and three attention mechanisms in the student (standard, Linformer, Performer).
-
-% TODO(fig): Fig.~1 -- pipeline overview: (a) view bank built once; (b) teacher
-% fine-tuned and cached once; (c) TA distilled from teacher cache, then cached;
-% (d) students (std / Linformer / Performer) trained from teacher cache (direct)
-% or TA cache (progressive), with logit, feature-hint and optional AT losses.
+\subsection{Setup and Notation}
+A ViT splits an $H\times H$ image into $n=(H/p)^2$ patch tokens of size $p$, prepends a CLS token and applies $L$ pre-norm blocks of width $d$. We write $z^f(x)$ for the logits of model $f$, $h^f_\ell(x)$ for its token sequence after block $\ell$ and $a^f(x)$ for the head-averaged last-block CLS attention over the patches. The teacher $\T$, assistant $\A$ and student $\Sm$ have widths $d_\T > d_\A > d_\Sm$. We compare direct ($\T\!\rightarrow\!\Sm$) and progressive ($\T\!\rightarrow\!\A\!\rightarrow\!\Sm$) distillation, output and output + feature knowledge, and three student attention mechanisms.
 
 \subsection{Consistent Offline Distillation with a View Bank}
 \label{sec:viewbank}
-
-Online KD runs a forward pass of the teacher for every student step. With an 86M-parameter teacher at $224^2$ resolution and students that train for 15--100 epochs, the teacher would dominate the cost of every one of the $\approx$180 runs in our grid. Caching teacher outputs on the clean training images is cheap, but it breaks \emph{consistency}: the student would see an augmented image while the target comes from a different (clean) view, which Beyer et al.~\cite{beyer2022patient} show is clearly inferior to matching views.
-
-We therefore build, once per dataset, a \emph{view bank} $\mathcal{V} = \{x_i^{(v)} : i \le N,\ v \le V\}$ of $V$ fixed augmented views per training image. View $v=1$ is the clean image; views $v \ge 2$ apply a reflect-padded random crop (padding $H/8$) and a random horizontal flip, plus a random vertical flip for the orientation-free dermoscopy and fundus images. $V$ is chosen per dataset according to its size (Table~\ref{tab:datasets}), from $V=2$ for the largest training sets to $V=16$ for the smallest. Each source model $f \in \{\T, \A\}$ is then run once over the whole bank, and we store
-\begin{equation}
-  c^f_{i,v} = \big( z^f(x_i^{(v)}),\; \phi^f(x_i^{(v)}),\; a^f(x_i^{(v)}) \big),
-\end{equation}
-where $\phi^f$ collects the pooled hidden features defined in Section~\ref{sec:loss}. Logits and features are stored in half precision. In every student epoch, each image $i$ is paired with one view index $v \sim \mathcal{U}\{1,\dots,V\}$ drawn independently, and the student is trained on $x_i^{(v)}$ against the cached $c^f_{i,v}$. Teacher and student thus always see exactly the same pixels, and no teacher forward pass is needed during student training. The cost of the source model is paid once, $N \cdot V$ forward passes, instead of once per student step and per run. The price is a finite augmentation set (no fresh crops and no mixing augmentations), which acts as a mild form of the ``function matching'' restriction; we discuss it in Section~\ref{sec:discussion}.
+Online KD runs the teacher at every student step, which would dominate the cost of every run of our grid; caching targets on clean images is cheap but breaks teacher--student view consistency, which is clearly inferior~\cite{beyer2022patient}. We therefore build, once per dataset, a bank of $V$ fixed views per training image: view 1 is the clean image, and views $v\ge2$ apply a reflect-padded random crop (padding $H/8$) and a horizontal flip (plus a vertical flip for the orientation-free dermoscopy and fundus images). Each source $f\in\{\T,\A\}$ is run once over the bank and its logits, pooled features $\phi^f$ and CLS attention are stored in half precision. In every student epoch each image is paired with a random view index, and the student is trained on that view against the cached targets of the same view. The source cost is paid once ($N\cdot V$ forward passes) instead of at every step of every run; the price is a finite augmentation set without mixing augmentations.
 
 \subsection{Distillation Objectives}
 \label{sec:loss}
-
-\paragraph{Overall loss.}
-For a student $\Sm$ trained from a source $f \in \{\T, \A\}$, the per-batch objective is
+The student is trained with
 \begin{equation}
   \mathcal{L} = (1-\alpha)\,\mathcal{L}_{\text{task}} + \alpha\,\mathcal{L}_{\text{KD}} + \beta\,\mathcal{L}_{\text{feat}} + \gamma\,\mathcal{L}_{\text{AT}},
   \label{eq:total}
 \end{equation}
-with $\alpha = 0.9$, $\beta = 1$ and $\gamma = 1$. Phase~1 (output KD) uses the first two terms, Phase~2 adds $\mathcal{L}_{\text{feat}}$, and $\mathcal{L}_{\text{AT}}$ is used only in the attention-transfer ablation. The supervised baseline uses $\mathcal{L}_{\text{task}}$ alone.
-
-\paragraph{Task loss.}
-For single-label (multi-class and ordinal) tasks, $\mathcal{L}_{\text{task}}$ is the cross-entropy $-\log \softmax(z^\Sm)_{y}$. For the multi-label chest X-ray task it is the mean binary cross-entropy over the $C$ labels,
-$\mathcal{L}_{\text{task}} = \frac{1}{C}\sum_{c=1}^{C} \BCE\big(\sigma(z^\Sm_c), y_c\big)$, with $\BCE(q, p) = -p\log q - (1-p)\log(1-q)$ and $\sigma$ the logistic function. The ordinal retinal-grading task is trained as a 5-class problem and evaluated with ordinal-aware metrics (Section~\ref{sec:metrics}).
-
-\paragraph{Logit distillation.}
-For single-label tasks we use the temperature-scaled KL divergence of Hinton et al.~\cite{hinton2015distilling},
+with $\alpha=0.9$ and $\beta=\gamma=1$. Output KD uses the first two terms, output + feature KD adds $\mathcal{L}_{\text{feat}}$, and $\mathcal{L}_{\text{AT}}$ is used only in the attention-transfer ablation; the supervised baseline uses $\mathcal{L}_{\text{task}}$ alone (cross-entropy, or mean binary cross-entropy for the multi-label chest task). For single-label tasks
 \begin{equation}
-  \mathcal{L}_{\text{KD}} = T^2\, \KL\!\Big( \softmax\big(z^f / T\big) \,\Big\|\, \softmax\big(z^\Sm / T\big) \Big),
-  \label{eq:kd}
+  \mathcal{L}_{\text{KD}} = T^2\, \KL\big( \softmax(z^f / T) \,\|\, \softmax(z^\Sm / T) \big),
 \end{equation}
-averaged over the batch, where the factor $T^2$ keeps gradient magnitudes comparable across temperatures; we use $T = 4$ unless stated otherwise. A softmax over the $C$ labels is inappropriate for multi-label data, where labels are not mutually exclusive. We therefore treat each label as an independent Bernoulli variable and distil the per-label tempered probabilities:
-\begin{equation}
-  \mathcal{L}_{\text{KD}}^{\text{ML}} = \frac{T^2}{C} \sum_{c=1}^{C} \BCE\Big( \sigma\big(z^\Sm_c / T\big),\; \sigma\big(z^f_c / T\big) \Big).
-  \label{eq:kd-ml}
-\end{equation}
-Equation~\eqref{eq:kd-ml} differs from the sum of per-label Bernoulli KL divergences only by the teacher's entropy, which does not depend on the student, so both have the same gradients.
+with $T=4$. For multi-label data, where labels are not exclusive, we distil per-label tempered Bernoulli probabilities, $\mathcal{L}^{\text{ML}}_{\text{KD}} = \frac{T^2}{C}\sum_c \BCE\big(\sigma(z^\Sm_c/T), \sigma(z^f_c/T)\big)$, which has the same gradients as the sum of per-label KL divergences.
 
 \paragraph{Feature hints.}
-Following FitNets~\cite{romero2015fitnets}, we supervise intermediate representations. Rather than matching full token maps, whose length differs between the teacher ($14^2$ patches at $224^2$) and the students (64 or 256 patches), we match \emph{pooled} representations at two depths: the middle block $\ell_{\text{mid}} = \lfloor L/2 \rfloor$ and the last block $L$ (blocks 6 and 12 of the teacher, blocks 3 and 6 of the TA and student, blocks 2 and 4 of the nano student). At each depth we take the CLS token and the mean of the patch tokens of the residual stream, giving four feature slots
+Token sequences differ in length between teacher (196 patches) and students (64 or 256), so we match \emph{pooled} features: the CLS token and the mean patch token at the middle and the last block (blocks 6 and 12 of the teacher, 3 and 6 of the TA and student). Each of the four student slots $\phi^\Sm_s$ is mapped to the source width by a linear projector, and both sides are layer-normalized without affine parameters:
 \begin{equation}
-  \phi^f = \Big( h^f_{\ell_{\text{mid}},0},\; \tfrac{1}{n}\textstyle\sum_{j=1}^{n} h^f_{\ell_{\text{mid}},j},\; h^f_{L,0},\; \tfrac{1}{n}\textstyle\sum_{j=1}^{n} h^f_{L,j} \Big) \in \big(\R^{d_f}\big)^4 .
+  \mathcal{L}_{\text{feat}} = \frac{1}{4}\sum_{s=1}^{4} \frac{1}{d_f} \big\| \LN(W_s \phi^\Sm_s + b_s) - \LN(\phi^f_s) \big\|_2^2 .
 \end{equation}
-Each student slot is mapped to the source width by its own learnable linear projector $W_s \in \R^{d_f \times d_\Sm}$ (with bias), and both sides are layer-normalized without affine parameters before a mean-squared error:
-\begin{equation}
-  \mathcal{L}_{\text{feat}} = \frac{1}{4}\sum_{s=1}^{4} \frac{1}{d_f} \Big\| \LN\big(W_s \phi^\Sm_s + b_s\big) - \LN\big(\phi^f_s\big) \Big\|_2^2 .
-  \label{eq:feat}
-\end{equation}
-Layer normalization makes the loss invariant to the scale and offset of each representation, which differ widely between an ImageNet-21k pretrained ViT-B and a ViT trained from scratch. The projectors are trained jointly with the student and discarded after training, so they add no inference cost.
+Layer normalization makes the loss invariant to the very different scales of a pretrained ViT-B and a ViT trained from scratch; the projectors are discarded after training.
 
 \paragraph{Attention transfer.}
-In the attention-transfer ablation we additionally match the last-block CLS attention map. The source map is bilinearly resampled to the student's patch grid, both maps are flattened and $\ell_2$-normalized, as in Zagoruyko and Komodakis~\cite{zagoruyko2017attention}, and
-\begin{equation}
-  \mathcal{L}_{\text{AT}} = \Big\| \frac{a^\Sm}{\|a^\Sm\|_2} - \frac{\operatorname{resize}(a^f)}{\|\operatorname{resize}(a^f)\|_2} \Big\|_2^2 .
-  \label{eq:at}
-\end{equation}
-Because Linformer never materializes token-to-token attention, attention transfer is applied to standard-attention students only.
+In the ablation we also match the $\ell_2$-normalized last-block CLS attention map~\cite{zagoruyko2017attention}, with the source map bilinearly resampled to the student's patch grid: $\mathcal{L}_{\text{AT}} = \| a^\Sm/\|a^\Sm\| - \tilde a^f/\|\tilde a^f\| \|_2^2$.
 
-\subsection{Progressive Distillation Pipeline}
+\subsection{Progressive Pipeline}
 \label{sec:progressive}
-
-Progressive KD follows the teacher-assistant scheme~\cite{mirzadeh2020takd} with a single assistant, so that the chain $\T \rightarrow \A \rightarrow \Sm$ splits the 32$\times$ compression into steps of roughly 8$\times$ and 4$\times$ (Table~\ref{tab:arch}). The pipeline is:
-\begin{enumerate}
-  \item \textbf{Teacher.} The pretrained ViT-B/16 is fine-tuned on the target dataset (Section~\ref{sec:impl}) and its targets are cached over the view bank.
-  \item \textbf{Assistant.} A standard-attention TA is trained from scratch by direct KD from the teacher cache. To keep the knowledge type consistent along the chain, we train two assistants: TA-out with output KD and TA-feat with output + feature KD. A supervised TA (TA-CE) is trained as a reference. Each assistant is then cached over the \emph{same} view bank.
-  \item \textbf{Student.} A student (standard, Linformer or Performer attention) is trained from scratch either from the teacher cache (direct) or from the matching assistant cache (progressive): output-KD students learn from TA-out and output + feature students from TA-feat, whose 384-dimensional features then serve as hint targets.
-\end{enumerate}
-In the progressive setting the student receives no signal from the teacher other than what the assistant has absorbed, which isolates the effect of the intermediate step. Because the cache makes a second source essentially free, the progressive student costs the same to train as the direct one; the only overhead is one TA training run per dataset and knowledge type, shared by all students and seeds.
+The teacher is fine-tuned on the target dataset and cached. Two standard-attention assistants are then trained from scratch by direct KD from the teacher cache, TA-out with output KD and TA-feat with output + feature KD, and each is cached over the same view bank. A progressive student learns from the assistant with the matching knowledge type (TA-feat's 384-dimensional features serve as hint targets); a direct student learns from the teacher cache. The progressive student thus sees no teacher signal other than what the assistant absorbed. Because a cached second source is essentially free, both strategies cost the same per student.
 
 \subsection{Efficient-Attention Students}
 \label{sec:efficient}
-
-Standard multi-head attention computes, for each head with $Q, K, V \in \R^{(n+1)\times d_h}$ and $d_h = d/h$,
-\begin{equation}
-  \operatorname{Attn}(Q,K,V) = \softmax\!\Big(\frac{QK^\top}{\sqrt{d_h}}\Big) V,
-\end{equation}
-which costs $O(n^2 d)$ time and $O(n^2)$ memory per layer, in addition to the $O(n d^2)$ of the projections and MLP. We replace only this operator in every block; all other components, including the parameter count of the projections and MLP, are unchanged, so differences between students can be attributed to the attention mechanism.
-
-\paragraph{Linformer.}
-Linformer~\cite{wang2020linformer} projects keys and values along the sequence axis with learnable matrices $E, F \in \R^{k \times (n+1)}$:
-\begin{equation}
-  \operatorname{Attn}_{\text{Lin}}(Q,K,V) = \softmax\!\Big(\frac{Q (E K)^\top}{\sqrt{d_h}}\Big) (F V),
-\end{equation}
-which costs $O(nkd)$ time and $O(nk)$ memory. We share $E$ and $F$ across the heads of a layer (``headwise sharing''), use separate matrices in each layer, and set $k = \max(16, n/4)$, \ie $k = 16$ for 64-token inputs and $k = 64$ for the 256-token DermaMNIST inputs. The projections add $2k(n+1)$ parameters per block (12.5K for a 6-block student at 64 tokens and 0.20M at 256 tokens). Because $E$ and $F$ are tied to a sequence length, Linformer students are resolution-specific.
-
-\paragraph{Performer.}
-Performer~\cite{choromanski2021performer} writes softmax attention as a kernel, $\exp(q^\top k) = \mathbb{E}_{\omega}[\varphi(q)^\top \varphi(k)]$, and estimates it with positive random features
-\begin{equation}
-  \varphi(x) = \frac{1}{\sqrt{m}} \exp\!\Big( W x - \frac{\|x\|_2^2}{2} \Big) \in \R^m ,
-\end{equation}
-where the rows of $W \in \R^{m \times d_h}$ are orthogonal Gaussian directions with $\chi$-distributed norms (FAVOR+). With $\hat Q = Q / d_h^{1/4}$ and $\hat K = K / d_h^{1/4}$,
-\begin{equation}
-  \operatorname{Attn}_{\text{Perf}}(Q,K,V) = D^{-1}\, \varphi(\hat Q) \big( \varphi(\hat K)^\top V \big), \qquad D = \operatorname{diag}\big( \varphi(\hat Q)\, \varphi(\hat K)^\top \mathbf{1} \big),
-\end{equation}
-which costs $O(nmd)$ time and $O(nm + md)$ memory and never forms the $(n{+}1)\times(n{+}1)$ matrix. We use $m = 64$ features, redraw $W$ every 1000 training steps and freeze it at evaluation, subtract the running maximum inside the exponential for numerical stability, and compute the attention in single precision even under mixed-precision training. $W$ is a fixed random buffer, so Performer students have exactly the same number of learned parameters as standard students.
-
-\paragraph{Complexity.}
-Per block, with MLP ratio 4, the projections and MLP cost $12nd^2$ multiply-adds. Standard attention adds $2n^2 d$, Linformer $4nkd$ and Performer roughly $4nmd$ (feature maps of $Q$ and $K$, the $\varphi(\hat K)^\top V$ product and the output). With $d = 192$ and $k = m = 64$, attention dominates for standard students once $n \gtrsim 6d = 1152$, whereas for the linear variants the projections and MLP always dominate. At the 64- and 256-token resolutions of our main experiments the asymptotic advantage is therefore modest, which is why we complement them with a scaling benchmark up to 4096 tokens.
+Only the attention operator is replaced in every block; projections and MLP are unchanged. \emph{Linformer}~\cite{wang2020linformer} computes $\softmax(Q(EK)^\top/\sqrt{d_h})(FV)$ with learnable $E,F\in\R^{k\times(n+1)}$ shared across the heads of a layer, at $O(nkd)$ cost; we use $k=\max(16,n/4)$, \ie 16 at 64 tokens and 64 at 256 tokens. \emph{Performer}~\cite{choromanski2021performer} estimates the softmax kernel with $m=64$ positive orthogonal random features (FAVOR+), $D^{-1}\varphi(\hat Q)(\varphi(\hat K)^\top V)$, at $O(nmd)$ cost; features are redrawn every 1000 steps, frozen at evaluation and computed in fp32. Per block, projections and MLP cost $12nd^2$ multiply-adds and standard attention $2n^2d$, so for $d=192$ attention dominates only beyond about 1000 tokens; we therefore add a scaling benchmark up to 4096 tokens.
 
 \subsection{Model Family}
 \label{sec:arch}
-
-Table~\ref{tab:arch} summarizes the architectures. The teacher is a ViT-B/16 pretrained on ImageNet-21k and fine-tuned on ImageNet-1k with the AugReg recipe~\cite{steiner2022augreg} (\texttt{vit\_base\_patch16\_224.augreg2\_in21k\_ft\_in1k} in timm~\cite{wightman2019timm}). The TA, the student and the nano student are plain pre-norm ViTs of decreasing width and depth, trained from scratch. The student has 32$\times$ fewer parameters than the teacher and the nano student about 100$\times$ fewer.
-
-\emph{Design decision.} The approved proposal envisaged TinyViT~\cite{wu2022tinyvit} and MobileViT~\cite{mehta2022mobilevit} students and a Swin-T~\cite{liu2021swin} teacher. We replaced them with a controlled family of plain ViTs for two reasons. First, Linformer and Performer replace the global attention operator of a plain ViT; TinyViT and MobileViT use windowed or convolution-mixed attention, so swapping their attention would produce architectures that are neither the published models nor clean comparisons. Second, publicly available TinyViT and MobileViT weights are pretrained on ImageNet, so comparing them with randomly initialized efficient-attention students would confound the effect of the architecture with the effect of pretraining. Training all students from scratch within one family isolates the three factors under study. Swin-T was dropped as a second teacher so that the compute budget could be spent on repeated seeds.
+The teacher is an ImageNet-21k pretrained ViT-B/16 (AugReg~\cite{steiner2022augreg}, \nolinkurl{vit_base_patch16_224.augreg2_in21k_ft_in1k} in timm~\cite{wightman2019timm}). Assistant, student and nano student are plain pre-norm ViTs trained from scratch (Table~\ref{tab:arch}). The approved proposal envisaged TinyViT~\cite{wu2022tinyvit} and MobileViT~\cite{mehta2022mobilevit} students and a Swin-T~\cite{liu2021swin} teacher; we use a controlled plain-ViT family instead, because Linformer and Performer replace the \emph{global} attention of a plain ViT (TinyViT and MobileViT use windowed or convolution-mixed attention), and because their public weights are pretrained, which would confound architecture with pretraining.
 
 \begin{table}[t]
 \centering
-\caption{Model family. Parameters are given for 64-token inputs (CIFAR-100, Tiny-ImageNet, ChestMNIST, RetinaMNIST) and 256-token inputs (DermaMNIST) with standard or Performer attention; Linformer adds $2k(n+1)$ parameters per block. The teacher processes $224^2$ inputs (196 tokens); its parameter count varies slightly with the size of the classification head. Compression is relative to the teacher.}
+\caption{Model family (parameters for 64-token inputs; DermaMNIST uses 256 tokens). Compression is relative to the teacher.}
 \label{tab:arch}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccccccc@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccr@{}}
 \toprule
-Model & Width $d$ & Depth $L$ & Heads $h$ & MLP & Init. & \multicolumn{2}{c}{Params (M)} & Compr. \\
-\cmidrule(lr){7-8}
- & & & & & & 64 tok. & 256 tok. & \\
+Model & $d$ & $L$ & Heads & Init. & Params (M) & Compr. \\
 \midrule
-Teacher ViT-B/16   & 768 & 12 & 12 & 3072 & IN-21k & \multicolumn{2}{c}{85.8--85.9} & 1$\times$ \\
-Teacher assistant  & 384 & 6  & 6  & 1536 & scratch & 10.70--10.82 & 10.82 & $\approx$8$\times$ \\
-Student            & 192 & 6  & 3  & 768  & scratch & 2.70--2.76 & 2.76 & $\approx$32$\times$ \\
-Nano student       & 128 & 4  & 2  & 512  & scratch & 0.81--0.85 & 0.85 & $\approx$100$\times$ \\
-\midrule
-\multicolumn{9}{@{}l}{\emph{Linformer overhead per student (6 blocks):} $+0.012$M (64 tok., $k{=}16$), $+0.197$M (256 tok., $k{=}64$)} \\
-\multicolumn{9}{@{}l}{\emph{GFLOPs / latency:} see Table~\ref{tab:efficiency}} \\
+Teacher ViT-B/16   & 768 & 12 & 12 & IN-21k  & 85.9  & 1$\times$ \\
+Teacher assistant  & 384 & 6  & 6  & scratch & 10.7  & 8$\times$ \\
+Student            & 192 & 6  & 3  & scratch & 2.71  & 32$\times$ \\
+Nano student       & 128 & 4  & 2  & scratch & 0.85  & 100$\times$ \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 % ===========================================================================
 \section{Experimental Setup}
 \label{sec:setup}
 
-\subsection{Datasets}
-\label{sec:datasets}
-
-We use two natural-image and three medical-image datasets (Table~\ref{tab:datasets}). CIFAR-100~\cite{krizhevsky2009cifar} and Tiny-ImageNet-200~\cite{le2015tiny} are standard KD benchmarks; for both we hold out 50 images per class from the training set as a validation split, and for Tiny-ImageNet the official validation set serves as the test set. The medical tasks follow the approved proposal (chest X-ray, dermoscopy and diabetic retinopathy), using the MedMNIST v2~\cite{yang2023medmnist} versions at the larger MedMNIST+ resolutions with their official splits: ChestMNIST, derived from NIH ChestX-ray14~\cite{wang2017chestxray} (14-label multi-label classification); DermaMNIST, derived from HAM10000~\cite{tschandl2018ham10000} as used in ISIC 2018~\cite{codella2019isic2018} (7 classes); and RetinaMNIST, derived from DeepDRiD~\cite{liu2022deepdrid} (5-level ordinal DR grading).
-
-\emph{Design decision.} The proposal named ChestX-ray14, ISIC 2019 and APTOS 2019. We substitute the MedMNIST versions of the same clinical tasks because (i) they come with fixed, patient-level official splits, which makes results comparable and reproducible; (ii) they require no credentialed or competition-gated download; and (iii) their reduced resolution makes $\approx$180 runs feasible on our hardware. The substitution changes the image sources (DermaMNIST uses HAM10000 rather than the full ISIC 2019 collection, and RetinaMNIST uses DeepDRiD rather than APTOS) and lowers the resolution, so absolute numbers are not comparable with full-resolution clinical systems; we treat this as a limitation (Section~\ref{sec:discussion}). Resolutions are chosen so that the natural images, ChestMNIST and RetinaMNIST give 64 tokens, while DermaMNIST at $128^2$ with $8\times8$ patches gives 256 tokens, the longer-sequence regime in which linear attention is expected to matter most. The RetinaMNIST view bank is stored at $128^2$ (seen by the teacher) and downsampled with an antialiased bilinear filter to $64^2$ for the assistant and students, because this grid runs on a laptop CPU.
+\paragraph{Datasets.}
+We use CIFAR-100~\cite{krizhevsky2009cifar} and Tiny-ImageNet-200~\cite{le2015tiny} (50 training images per class held out for validation; the official Tiny-ImageNet validation set is the test set) and three MedMNIST v2~\cite{yang2023medmnist} tasks with official splits (Table~\ref{tab:datasets}): ChestMNIST (NIH ChestX-ray14~\cite{wang2017chestxray}, 14-label multi-label), DermaMNIST (HAM10000~\cite{tschandl2018ham10000,codella2019isic2018}, 7 classes) and RetinaMNIST (DeepDRiD~\cite{liu2022deepdrid}, 5-level ordinal grading). The proposal named ChestX-ray14, ISIC 2019 and APTOS 2019; the MedMNIST versions of the same clinical tasks have fixed patient-level splits, need no gated download and make the grid affordable, at the price of lower resolution and, for two tasks, a different image source. DermaMNIST at $128^2$ with $8\times8$ patches gives 256 tokens, the regime in which linear attention is expected to matter most; the other datasets give 64 tokens (RetinaMNIST views are stored at $128^2$ for the teacher and downsampled to $64^2$ for assistants and students).
 
 \begin{table}[t]
 \centering
-\caption{Datasets. Res.\ and tokens refer to the student input (patch tokens, excluding CLS); the teacher always sees $224^2$. $V$ is the number of cached views per training image used for distillation.}
+\caption{Datasets. Resolution and tokens refer to the student input; the teacher always sees $224^2$. $V$: cached views per training image.}
 \label{tab:datasets}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccrrrc@{}}
+\begin{tabular}{@{}llccrrrrc@{}}
 \toprule
-Dataset & Source / task & Res. & Patch & Tokens & Classes & Train & Val & Test & $V$ \\
+Dataset & Task & Res. & Tokens & Classes & Train & Val & Test & $V$ \\
 \midrule
-CIFAR-100     & natural, multi-class      & $32^2$  & 4 & 64  & 100 & 45{,}000 & 5{,}000  & 10{,}000 & 4 \\
-Tiny-ImageNet & natural, multi-class      & $64^2$  & 8 & 64  & 200 & 90{,}000 & 10{,}000 & 10{,}000 & 2 \\
-ChestMNIST    & X-ray, multi-label        & $64^2$  & 8 & 64  & 14  & 78{,}468 & 11{,}219 & 22{,}433 & 2 \\
-DermaMNIST    & dermoscopy, multi-class   & $128^2$ & 8 & 256 & 7   & 7{,}007  & 1{,}003  & 2{,}005  & 8 \\
-RetinaMNIST   & fundus, ordinal           & $64^2$  & 8 & 64  & 5   & 1{,}080  & 120      & 400      & 16 \\
+CIFAR-100     & natural, multi-class    & $32^2$  & 64  & 100 & 45{,}000 & 5{,}000  & 10{,}000 & 4 \\
+Tiny-ImageNet & natural, multi-class    & $64^2$  & 64  & 200 & 90{,}000 & 10{,}000 & 10{,}000 & 2 \\
+ChestMNIST    & X-ray, multi-label      & $64^2$  & 64  & 14  & 78{,}468 & 11{,}219 & 22{,}433 & 2 \\
+DermaMNIST    & dermoscopy, multi-class & $128^2$ & 256 & 7   & 7{,}007  & 1{,}003  & 2{,}005  & 8 \\
+RetinaMNIST   & fundus, ordinal         & $64^2$  & 64  & 5   & 1{,}080  & 120      & 400      & 16 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\subsection{Implementation Details}
-\label{sec:impl}
+\paragraph{Training.}
+The teacher is fine-tuned on bilinearly upsampled views with AdamW~\cite{loshchilov2019adamw} (lr $5\times10^{-5}$, batch 64, cosine schedule with 10\% warm-up, label smoothing 0.1) for 2 (CIFAR-100, Tiny-ImageNet), 1 (ChestMNIST), 8 (DermaMNIST) or 20 epochs (RetinaMNIST). Assistants and students are trained from scratch with AdamW (lr $10^{-3}$, weight decay 0.05 on weight matrices and embeddings, batch 256, 5 warm-up epochs then cosine decay, gradient clipping at 1, stochastic depth~\cite{huang2016stochastic} 0.1, mixed precision) for 50, 25, 15, 50 and 100 epochs respectively. These budgets are short for ViTs trained from scratch, but identical for every configuration, so comparisons are controlled. KD hyper-parameters are fixed across datasets. We report the final-epoch checkpoint; the test set is never used for model selection.
 
-\paragraph{Teacher fine-tuning.}
-The teacher is fine-tuned on images drawn from the same view bank, bilinearly upsampled to $224^2$ and normalized with the AugReg statistics; grayscale chest X-rays are replicated to three channels. We use AdamW~\cite{loshchilov2019adamw} (learning rate $5\times10^{-5}$, weight decay 0.05, no decay on biases and normalization parameters), batch size 64, a cosine schedule with 10\% linear warm-up, gradient clipping at norm 1, mixed precision, and label smoothing 0.1 for single-label tasks. The number of epochs (2 for CIFAR-100 and Tiny-ImageNet, 1 for ChestMNIST, 8 for DermaMNIST, 20 for RetinaMNIST) is the largest that fits the free-tier GPU budget; the pretrained model is close to convergence on the validation split after these epochs (\eg 88.0\% and 91.7\% validation top-1 after the first and second CIFAR-100 epoch).
+\paragraph{Grid and hardware.}
+Per dataset we train the teacher, the two assistants (seed 0) and 11 students per seed: for standard attention a supervised (CE) baseline and the four strategy $\times$ knowledge combinations; for Linformer and Performer a CE baseline and output + feature KD, direct and progressive. Ablations on CIFAR-100: (A1) the standard-attention grid with the nano student (2 seeds); (A2) attention transfer added to output + feature KD (2 seeds); (A3) $T\in\{1,2,4,8\}$ and (A4) $k\in\{8,16,32,64\}$, $m\in\{16,32,64,128\}$ (seed 0); and a supervised assistant (TA-CE). Training ran on Google Colab, on an NVIDIA T4 (16\,GB) and later on an A100, with up to six runs sharing the GPU; all latencies are measured on the T4 in isolation and on an Intel i5-8350U laptop CPU (4 threads), our edge proxy. The code uses PyTorch with timm~\cite{wightman2019timm} and fused scaled-dot-product attention.
 
-\paragraph{Students and assistants.}
-All TAs and students are trained from scratch with AdamW (learning rate $10^{-3}$, weight decay 0.05 on all parameters with more than one dimension, \ie weight matrices, positional embeddings, the CLS token and the Linformer projections), batch size 256 (on the CPU as two accumulated micro-batches of 128), 5 warm-up epochs followed by cosine decay, gradient clipping at norm 1, stochastic depth~\cite{huang2016stochastic} with rate increasing linearly to 0.1, and fp16 mixed precision. The epoch budgets are 50 (CIFAR-100), 25 (Tiny-ImageNet), 15 (ChestMNIST), 50 (DermaMNIST) and 100 (RetinaMNIST); smaller datasets receive more epochs, in line with the observation that distillation benefits from long schedules~\cite{beyer2022patient}. These budgets are short by the standards of ViTs trained from scratch; they are dictated by the free-tier compute and are the same for every configuration, so comparisons between configurations remain controlled. The KD hyper-parameters are fixed across datasets ($\alpha=0.9$, $T=4$, $\beta=\gamma=1$). Students use the dataset's own normalization statistics. The view bank, the teacher and assistant caches and all training images are kept in GPU memory, so an epoch involves no data loading from disk.
-
-\paragraph{Model selection.}
-We report the checkpoint after the final epoch. The test set is never used for model selection or early stopping; the validation split is used only for hyper-parameter decisions (such as the temperature ablation).
-
-\paragraph{Experimental grid.}
-For each dataset we run the teacher fine-tuning and caching, then two assistants (TA-out and TA-feat, seed 0), each subsequently cached. The student grid has 11 runs per seed: for standard attention, a supervised baseline and the four combinations of strategy $\{$direct, progressive$\}$ $\times$ knowledge $\{$output, output + feature$\}$; for Linformer and Performer, a supervised baseline and output + feature KD, direct and progressive. The grid is run with seeds 0--2 on CIFAR-100, DermaMNIST and RetinaMNIST and seeds 0--1 on Tiny-ImageNet and ChestMNIST. Ablations on CIFAR-100: (A1) the capacity gap, repeating the standard-attention KD grid with the 0.8M nano student (2 seeds); (A2) attention transfer added to output + feature KD, direct and progressive (2 seeds); (A3) KD temperature $T \in \{1,2,4,8\}$; (A4) Linformer rank $k \in \{8,16,32,64\}$ and Performer features $m \in \{16,32,64,128\}$ (1 seed each); and a supervised TA (TA-CE) as a reference. In total the study comprises $\approx$180 assistant and student runs.
-
-\paragraph{Hardware and software.}
-Training and GPU profiling run on the NVIDIA T4 (16\,GB) of the free tier of Google Colab, in sessions of about four hours; data preparation runs on a CPU-only Colab runtime. The RetinaMNIST grid, which is small enough, is trained on an Intel Core i5-8350U laptop (4 cores / 8 threads, 8\,GB RAM), which also serves as the edge proxy for CPU latency. The code is written in PyTorch with timm~\cite{wightman2019timm}; standard attention uses PyTorch's fused scaled-dot-product attention kernels. All runs are resumable and record their configuration, training log, test logits and metrics.
-
-\subsection{Evaluation Metrics}
-\label{sec:metrics}
-
-\paragraph{Predictive performance.}
-For single-label tasks we report top-1 and top-5 accuracy, macro-averaged precision, recall and F1, balanced accuracy, macro one-vs-rest AUROC, negative log-likelihood (NLL), expected calibration error (ECE, 15 equal-width bins)~\cite{guo2017calibration} and the Brier score. For RetinaMNIST we add the quadratic-weighted Cohen's $\kappa$ (QWK), the standard metric for DR grading. For the multi-label ChestMNIST we report the mean per-label AUROC (primary metric), mean average precision (mAP), macro-F1, mean sensitivity and specificity at a 0.5 threshold, and mean per-label accuracy (the MedMNIST ``ACC''). The primary metric is top-1 accuracy for single-label tasks and mean AUROC for ChestMNIST.
-
-\paragraph{Knowledge transfer.}
-To compare the effect of KD across datasets with very different accuracy levels, we report the fraction of the teacher--student gap closed by distillation,
-\begin{equation}
-  G = \frac{S_{\text{KD}} - S_{\text{CE}}}{T_{\text{acc}} - S_{\text{CE}}},
-\end{equation}
-where $S_{\text{KD}}$ and $S_{\text{CE}}$ are the primary metric of the distilled and supervised students with the same attention type and $T_{\text{acc}}$ that of the teacher.
-
-\paragraph{Efficiency.}
-For every model we report the number of parameters, the serialized size (MB), GFLOPs for one image (multiply-add counted as two FLOPs), latency at batch size 1 on the T4 (fp16, mean of 50 runs after 10 warm-up runs) and on the laptop CPU (fp32), GPU throughput at batch size 256, and peak GPU memory for inference and training at batch size 256. The attention-scaling benchmark measures latency and memory of a full 6-block, $d=192$ student with fused standard attention, naive (materialized) standard attention, Linformer ($k=64$) and Performer ($m=64$) for 64, 256, 1024 and 4096 tokens.
-
-\paragraph{Representation and behaviour analysis.}
-We measure the linear centered kernel alignment (CKA)~\cite{kornblith2019cka} between the pooled features of students and of their teacher on the test set, plot reliability diagrams, visualize CLS attention maps, and draw Pareto fronts of the primary metric against parameters and latency.
-
-\subsection{Statistical Protocol}
-\label{sec:stats}
-
-Every student configuration is trained with three seeds (two for Tiny-ImageNet and ChestMNIST), and we report mean $\pm$ standard deviation. Seeds control initialization and data order; the view bank is fixed, so runs with the same seed are paired across configurations. For each planned comparison (direct vs.\ progressive, output vs.\ output + feature, each efficient attention vs.\ standard, KD vs.\ CE) we use (i) a paired $t$-test across seeds; because three seeds give limited power, we also use (ii) McNemar's test~\cite{mcnemar1947} on per-sample correctness of the test predictions (single-label tasks): the discordant counts of seed-matched pairs are summed over seeds and an exact binomial test is applied, and (iii) per-run 95\% confidence intervals of top-1 accuracy from 1000 bootstrap resamples of the test set~\cite{efron1993bootstrap}. $p$-values within each family of comparisons are corrected with the Holm--Bonferroni procedure~\cite{holm1979}, at a significance level of 0.05. For the factorial grid we report the main effect of each factor as the mean paired difference averaged over the levels of the other factors, together with the two-way interactions.
+\paragraph{Metrics and statistics.}
+The primary metric is top-1 accuracy, and mean per-label AUROC for ChestMNIST. We also report macro-F1, balanced accuracy, quadratic-weighted $\kappa$ (QWK, RetinaMNIST), mAP (ChestMNIST), ECE (15 bins)~\cite{guo2017calibration}, linear CKA~\cite{kornblith2019cka} between student and teacher features, and the fraction of the teacher--student gap closed, $G=(S_{\text{KD}}-S_{\text{CE}})/(T-S_{\text{CE}})$. Efficiency comprises parameters, size, GFLOPs, batch-1 latency and throughput. Runs with the same seed are paired across configurations. For each planned comparison we use McNemar's exact test on per-sample correctness, with discordant counts summed over seeds~\cite{mcnemar1947}, and a paired $t$-test across seeds; for the multi-label ChestMNIST only the $t$-test is available. $p$-values are Holm-corrected~\cite{holm1979} within each dataset, and per-run 95\% bootstrap intervals~\cite{efron1993bootstrap} are reported.
 
 % ===========================================================================
 \section{Results}
 \label{sec:results}
 
-Unless stated otherwise, the numbers below are for CIFAR-100, seed~0, on the 10{,}000-image test set; with a single seed, significance is assessed by McNemar's test on the per-sample predictions (Holm-corrected within the dataset) and by per-run bootstrap intervals, which are about $\pm1.0$ point wide.
-
 \subsection{Teachers and Assistants}
-\label{sec:res-teachers}
 
 \begin{table}[t]
 \centering
-\caption{Teachers and assistants (test set). TA-out and TA-feat are distilled from the teacher with output and output + feature KD. RetinaMNIST assistants see $64^2$ inputs; its teacher has been evaluated on the validation split only so far (71.7\% top-1).}
+\caption{Teachers and assistants (test set; AUROC for ChestMNIST, top-1 otherwise; ECE in \%). TA-out/TA-feat: 10.7M-parameter assistants distilled with output / output + feature KD. Last column: the 2.7M student with direct output + feature KD (mean over seeds).}
 \label{tab:teachers}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrrrr@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Dataset & Model & Params (M) & Top-1 & Top-5 & Macro-F1 & AUROC & ECE \\
+Dataset & Teacher & Teacher ECE & TA-out & TA-feat & Student \\
 \midrule
-CIFAR-100   & Teacher ViT-B/16 & 85.9 & 92.49 & 99.33 & 92.48 & 99.91 & 9.08 \\
-            & TA-out           & 10.7 & 56.72 & 79.07 & 56.64 & 93.77 & 16.61 \\
-            & TA-feat          & 10.7 & 62.13 & 84.23 & 62.14 & 95.77 & 13.34 \\
-\midrule
-DermaMNIST  & Teacher ViT-B/16 & 85.8 & 90.47 & 99.40 & 84.23 & 98.39 & 6.37 \\
-\midrule
-RetinaMNIST & TA-feat          & 10.7 & 51.75 & --    & 38.35 & 73.49 & 16.01 \\
-\midrule
-Tiny-ImageNet, ChestMNIST & Teacher & 85.9 & \res{--} & \res{--} & \res{--} & \res{--} & \res{--} \\
+\gentab{tab_teachers}
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
-The fine-tuned teacher reaches 92.49\% top-1 on CIFAR-100 after only two epochs and 90.47\% on DermaMNIST (macro-F1 84.2, AUROC 98.4) after eight (Table~\ref{tab:teachers}); the RetinaMNIST teacher reaches 71.7\% on the validation split. The assistants, in contrast, are trained from scratch for the same 50 epochs as the students and are far weaker than the teacher: 56.7\% (TA-out) and 62.1\% (TA-feat) on CIFAR-100, \ie only 0.2--0.5 points above the directly distilled 2.7M-parameter students (Table~\ref{tab:main}) despite having four times as many parameters. This observation is central to the interpretation of the progressive results below.
+The fine-tuned teacher reaches 92.5\% on CIFAR-100 and 90.4\% on Tiny-ImageNet after two epochs, and 90.5\% on DermaMNIST (Table~\ref{tab:teachers}). The assistants are far weaker: although four times larger than the student, they are only $-1.8$ to $+2.5$ points better than the directly distilled student, and on DermaMNIST they are worse. Trained without distillation, the assistant is weaker still (TA-CE: 47.4\% on CIFAR-100, 7 points \emph{below} the supervised student), because a larger ViT trained from scratch on 45k images overfits more.
 
-\subsection{Main Results: Strategy, Knowledge and Attention}
-\label{sec:res-main}
+\subsection{Main Results}
 
 \begin{table}[t]
 \centering
-\caption{CIFAR-100 students (2.7M parameters, seed 0, test set). $G$ is the fraction of the teacher--student gap closed relative to the CE student of the same attention type. CKA is the linear CKA with the teacher's mean-patch features at the last block. Best per attention type in bold.}
+\caption{Students (2.7M parameters), test mean $\pm$ std over seeds (3 seeds; 2 for Tiny-ImageNet and ChestMNIST). $^\dagger$ChestMNIST: mean AUROC; others: top-1 (\%). Best per attention type in bold.}
 \label{tab:main}
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lllrcrrrrr@{}}
+\begin{tabular}{@{}lllccccc@{}}
 \toprule
-Attn. & Strategy & Knowledge & Top-1 & 95\% CI & Top-5 & F1 & ECE & $G$ (\%) & CKA \\
+Attention & Strategy & Knowledge & CIFAR-100 & Tiny-IN & Chest$^\dagger$ & Derma & Retina \\
 \midrule
-Standard  & --          & CE (no KD)   & 54.61 & [53.6, 55.5] & 80.63 & 54.45 & 25.54 & --   & 0.19 \\
-          & direct      & output       & 56.49 & [55.5, 57.5] & 80.07 & 56.46 & 14.85 & 5.0  & 0.20 \\
-          & progressive & output       & 55.97 & [55.0, 57.0] & 79.39 & 55.91 & 17.67 & 3.6  & 0.19 \\
-          & direct      & output+feat. & \textbf{61.65} & [60.7, 62.7] & \textbf{84.17} & \textbf{61.61} & \textbf{11.45} & \textbf{18.6} & 0.44 \\
-          & progressive & output+feat. & 58.77 & [57.8, 59.7] & 81.02 & 58.70 & 17.68 & 11.0 & 0.44 \\
-\midrule
-Linformer & --          & CE (no KD)   & 53.41 & [52.5, 54.4] & 79.73 & 53.29 & 25.50 & --   & 0.27 \\
-          & direct      & output+feat. & \textbf{60.84} & [59.9, 61.9] & \textbf{83.93} & \textbf{60.80} & \textbf{11.79} & \textbf{19.0} & 0.45 \\
-          & progressive & output+feat. & 57.66 & [56.7, 58.6] & 80.13 & 57.63 & 17.59 & 10.9 & 0.42 \\
-\midrule
-Performer & --          & CE (no KD)   & 47.00 & [46.0, 48.0] & 75.14 & 46.87 & 26.57 & --   & 0.10 \\
-          & direct      & output+feat. & \textbf{55.61} & [54.7, 56.6] & \textbf{80.69} & \textbf{55.47} & \textbf{12.68} & \textbf{18.9} & 0.37 \\
-          & progressive & output+feat. & 52.46 & [51.5, 53.5] & 76.85 & 52.39 & 19.45 & 12.0 & 0.38 \\
-\midrule
-\multicolumn{10}{@{}l}{Teacher: 92.49 top-1, ECE 9.08. \quad Tiny-ImageNet, ChestMNIST, DermaMNIST students: \res{pending}.} \\
+\gentab{tab_main}
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -384,54 +228,103 @@ Performer & --          & CE (no KD)   & 47.00 & [46.0, 48.0] & 75.14 & 46.87 & 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{factorial.pdf}
-\caption{Student top-1 accuracy by attention type, strategy and knowledge (dotted line: supervised student of the same attention type). CIFAR-100: complete seed-0 grid; RetinaMNIST: runs completed so far. Error bars appear once several seeds are available.}
+\caption{Students by attention type, strategy and knowledge (mean $\pm$ std over seeds; dotted line: supervised student of the same attention type).}
 \label{fig:factorial}
 \end{figure}
 
-Table~\ref{tab:main} and Fig.~\ref{fig:factorial} give the complete CIFAR-100 grid. Three patterns are clear. First, distillation helps every student: the best distilled student improves on the supervised one by 7.0 (standard), 7.4 (Linformer) and 8.6 points (Performer), all with $p < 10^{-50}$ (McNemar), and closes a remarkably constant 19\% of the teacher--student gap for all three attention types. Second, the gain comes mostly from the feature hints: output-only KD adds just 1.9 points over CE, whereas output + feature KD adds 7.0. Third, the best student for every attention type is the \emph{directly} distilled one. The best overall student, standard attention with direct output + feature KD (61.65\%), essentially matches its own feature-distilled assistant (62.13\%) with a quarter of the parameters.
+\begin{table}[t]
+\centering
+\caption{Planned comparisons: mean paired difference A$-$B (points; AUROC for ChestMNIST). Stars: Holm-corrected $p<0.05$ ($^{*}$), $<0.01$ ($^{**}$), $<0.001$ ($^{***}$), from McNemar's test (ChestMNIST: paired $t$-test over 2 seeds, which has little power).}
+\label{tab:stats}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Comparison (A $-$ B) & CIFAR-100 & Tiny-IN & Chest & Derma & Retina \\
+\midrule
+\gentab{tab_stats}
+\bottomrule
+\end{tabular}}
+\end{table}
 
-On RetinaMNIST (400 test images), the runs completed so far lie within 3.3 points of each other (48.75\% CE, 50.25\% direct output KD, 49.25\% direct output + feature KD and 52.00\% for the supervised Linformer student), and none of the differences is significant (McNemar $p > 0.7$). With only 1{,}080 training images, students trained from scratch at $64^2$ remain far below the teacher (71.7\% on validation), and the task is dominated by data scarcity rather than by the distillation protocol; the remaining seeds and progressive runs are \res{pending}.
+Tables~\ref{tab:main} and~\ref{tab:stats} and Fig.~\ref{fig:factorial} give the full grid.
 
-\subsection{Factorial Analysis}
-\label{sec:res-factorial}
+\paragraph{Distillation helps, most where data are plentiful.}
+The best directly distilled student improves on its supervised counterpart by 6.7--8.9 points on CIFAR-100 and 7.5--7.8 points on Tiny-ImageNet for all three attention types ($p<10^{-100}$), and by 5.7--7.7 AUROC points on ChestMNIST. The standard ChestMNIST student closes $G=79\%$ of the gap to the teacher (78.0 vs.\ 79.8 AUROC), against 20\% on CIFAR-100 and 14\% on Tiny-ImageNet. On the small DermaMNIST (7k images) and RetinaMNIST (1k images), KD adds only 0.1--3.2 points and is mostly not significant: with so few images, a ViT trained from scratch cannot absorb much of the teacher's function within the budget.
+
+\paragraph{Feature hints give most of the gain.}
+Adding pooled-feature hints to logit KD improves the standard student by 5.5 (CIFAR-100) and 4.3 points (Tiny-ImageNet) with direct KD, and by 2.3 and 3.4 points with progressive KD (all $p<10^{-3}$), accounting for 57--72\% of the total KD gain on natural images. On the medical tasks the effect is small ($-0.5$ to $+2.3$) and not significant.
+
+\paragraph{Progressive distillation rarely helps.}
+On CIFAR-100, progressive KD is significantly worse than direct KD in all four matched comparisons, by 0.7 points with output knowledge and by 3.4--3.8 points with feature knowledge. On Tiny-ImageNet the two strategies are within one point, in both directions. On the medical tasks the differences are mostly positive but small, and significant only for the ChestMNIST Linformer student ($+0.1$ to $+1.1$ AUROC on ChestMNIST; $-0.5$ to $+0.6$ on DermaMNIST for standard and Performer students; $+0.1$ to $+2.9$ on the noisy RetinaMNIST). The one clear exception is the Linformer student on DermaMNIST: direct KD gives it nothing over supervised training (75.3 vs.\ 75.2), whereas progressive KD lifts it to 78.3 ($+3.0$, $p<10^{-9}$). For standard-attention students, progressive KD is significantly better only once, by 0.8 points with output knowledge on Tiny-ImageNet.
+
+\paragraph{Efficient attention.}
+Linformer students lose 0.8--1.4 points against standard attention on the natural datasets and nothing on ChestMNIST, but 4.9 points with direct KD on DermaMNIST, whose 256 tokens are compressed to $k=64$. Performer students lose 4.7--5.9 points on the natural datasets and 2.2--3.2 points on DermaMNIST. On RetinaMNIST (400 test images) no attention difference is significant.
 
 \begin{table}[t]
 \centering
-\caption{Planned comparisons on CIFAR-100 (seed 0). $\Delta$ is the top-1 difference A$-$B; $n_{A}$ and $n_{B}$ count test images that only A or only B classifies correctly; $p$ is the exact McNemar test, Holm-corrected over the 13 comparisons.}
-\label{tab:stats}
+\caption{Standard-attention students: ECE (\%) / linear CKA with the teacher's last-block mean-patch features (ECE undefined for multi-label ChestMNIST).}
+\label{tab:secondary}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrl@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Comparison (A vs.\ B) & $\Delta$ & $n_A$ & $n_B$ & $p_{\text{Holm}}$ \\
+Dataset & CE & direct, output & direct, out.+feat. & prog., out.+feat. \\
 \midrule
-Progressive vs.\ direct, standard, output        & $-0.52$ & 830  & 882  & 0.22 \\
-Progressive vs.\ direct, standard, output+feat.  & $-2.88$ & 725  & 1013 & $3\times10^{-11}$ \\
-Progressive vs.\ direct, Linformer, output+feat. & $-3.18$ & 737  & 1055 & $4\times10^{-13}$ \\
-Progressive vs.\ direct, Performer, output+feat. & $-3.15$ & 730  & 1045 & $5\times10^{-13}$ \\
-\midrule
-Output+feat.\ vs.\ output, standard, direct      & $+5.16$ & 1215 & 699  & $2\times10^{-31}$ \\
-Output+feat.\ vs.\ output, standard, progressive & $+2.80$ & 1091 & 811  & $6\times10^{-10}$ \\
-\midrule
-Best KD vs.\ CE, standard                        & $+7.04$ & 1388 & 684  & $8\times10^{-54}$ \\
-Best KD vs.\ CE, Linformer                       & $+7.43$ & 1484 & 741  & $1\times10^{-55}$ \\
-Best KD vs.\ CE, Performer                       & $+8.61$ & 1557 & 696  & $4\times10^{-74}$ \\
-\midrule
-Linformer vs.\ standard, output+feat., direct      & $-0.81$ & 884 & 965  & 0.13 \\
-Linformer vs.\ standard, output+feat., progressive & $-1.11$ & 915 & 1026 & 0.038 \\
-Performer vs.\ standard, output+feat., direct      & $-6.04$ & 688 & 1292 & $2\times10^{-41}$ \\
-Performer vs.\ standard, output+feat., progressive & $-6.31$ & 716 & 1347 & $2\times10^{-43}$ \\
+\gentab{tab_secondary}
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:stats} summarizes the planned comparisons. Averaged over the four matched pairs, progressive KD changes top-1 by $-2.4$ points relative to direct KD; the deficit is small and not significant with output-only knowledge ($-0.5$, $p = 0.22$) but large and highly significant with output + feature knowledge ($-2.9$ to $-3.2$ for all three attention types). Adding feature hints improves top-1 by $+4.0$ points on average ($+5.2$ direct, $+2.8$ progressive), so there is a clear strategy $\times$ knowledge interaction: feature hints are worth more when they come from the teacher than when they come from the assistant. Linformer students differ from standard students by only $-1.0$ point on average (not significant for direct KD), whereas Performer students lose $-6.2$ points. Multi-seed $t$-tests and the other datasets are \res{pending}.
+\begin{table}[t]
+\centering
+\caption{Secondary clinical metrics of standard-attention students (mean $\pm$ std over seeds).}
+\label{tab:clinical}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Metric & CE & direct, output & prog., output & direct, out.+feat. & prog., out.+feat. \\
+\midrule
+\gentab{tab_clinical}
+\bottomrule
+\end{tabular}}
+\end{table}
 
-\subsection{Efficiency}
-\label{sec:res-efficiency}
+\subsection{Calibration, Representation Similarity and Clinical Metrics}
+On natural images, distillation also calibrates the student (Table~\ref{tab:secondary}): direct output + feature KD reduces the ECE from 25.5 to 11.1 (CIFAR-100) and from 19.4 to 7.5 (Tiny-ImageNet), close to the teacher's 9.1 and 8.8, whereas progressive students are less well calibrated (17.9 and 14.5), inheriting the overconfidence of their assistants. DermaMNIST students are already well calibrated without KD (ECE 5.6). Feature hints are what align the student's representation with the teacher's: output-only KD leaves the last-block CKA at the supervised level (0.20 vs.\ 0.19 on CIFAR-100), while output + feature KD doubles it (0.43) and raises it from 0.26 to 0.82 on ChestMNIST. Progressive students reach a similar CKA, although they never see the teacher. On the clinical metrics (Table~\ref{tab:clinical}), the best students improve the ChestMNIST mAP from 11.7 to 17.3 and the DermaMNIST macro-F1 from 59.3 to 61.8. On RetinaMNIST, progressive feature KD gives the highest QWK (0.550 vs.\ 0.465 for CE) with by far the smallest variance across seeds.
+
+\subsection{Ablations (CIFAR-100)}
 
 \begin{table}[t]
 \centering
-\caption{Efficiency at CIFAR-100 resolution (students and TA: $32^2$, 64 tokens; teacher: $224^2$, 196 tokens). FLOPs count a multiply-add as two. T4: fp16, batch-1 latency and throughput at batch 256 (teacher: batch 32). CPU: fp32, batch 1, 4 threads on the i5-8350U, all models measured under the same conditions. Training memory: peak T4 memory for one training step at batch 256 (teacher: 32).}
+\caption{Ablations on CIFAR-100 (top-1, \%). A1/A2: mean $\pm$ std over 2 seeds, compared with the reference student (3 seeds). A3/A4: seed 0 (bootstrap 95\% CI $\approx\pm1.0$); defaults $T=4$, $k=16$, $m=64$.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Ablation & Configuration & Variant & Reference \\
+\midrule
+\gentab{tab_ablation}
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Sweep & Values & \multicolumn{4}{c}{Top-1 per value} \\
+\midrule
+\gentab{tab_sweeps}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} summarizes the ablations. \emph{A1 (capacity gap).} With the 0.85M nano student (100$\times$ compression), the gap that TAKD is meant to bridge is three times larger, yet progressive KD is still worse than direct KD (by 0.6 points with output and 2.7 points with feature knowledge, Holm $p=0.03$ and $p<10^{-17}$). The directly feature-distilled nano student (58.2\%) beats the supervised standard student (54.3\%) with a third of the parameters. \emph{A2 (attention transfer).} Matching the teacher's CLS attention adds 2.4 points to direct and 2.8 points to progressive output + feature KD; the resulting 64.3\% is the best student in the study, and the gap between the strategies remains ($-3.4$). \emph{A3.} The temperature has little influence ($T=2$--$8$ within 0.5 points; $T=1$ is worst). \emph{A4.} Linformer accuracy rises steadily with the rank $k$, and with $k=64$, \ie full rank at 64 tokens, it matches standard attention (61.8 vs.\ 61.7\% for seed 0). Performer accuracy varies non-monotonically with $m$ (55.5--57.7\%) and stays about 4 points or more below standard attention for every $m$.
+
+\subsection{Efficiency}
+
+\begin{table}[t]
+\centering
+\caption{Efficiency at CIFAR-100 resolution (students and TA: 64 tokens; teacher: $224^2$). FLOPs count a multiply-add as two. T4: fp16, batch-1 latency and throughput at batch 256 (teacher 32). CPU: fp32, batch 1, 4 threads. Train mem.: peak T4 memory for one step at batch 256.}
 \label{tab:efficiency}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
@@ -450,72 +343,43 @@ Student, Performer    & 2.71  & 10.5  & 0.38  & 10.68 & 6{,}233 & 16.9  & 1277 \
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{attention_scaling.pdf}
-\caption{Batch-1 latency of a full 6-block, $d=192$ student versus sequence length for softmax attention (naive and fused SDPA), Linformer ($k=64$) and Performer ($m=64$). The naive kernel runs out of memory at 4096 tokens on the T4 at batch 32; at batch 1 it is shown for reference.}
+\includegraphics[width=0.85\textwidth]{attention_scaling.pdf}
+\caption{Batch-1 latency of a 6-block, $d=192$ student versus sequence length for naive and fused softmax attention, Linformer ($k=64$) and Performer ($m=64$).}
 \label{fig:scaling}
 \end{figure}
 
-At CIFAR-100 resolution the student needs 95$\times$ fewer FLOPs than the teacher, is 42$\times$ faster on the laptop CPU (10.0 vs.\ 420\,ms) and has 43$\times$ higher T4 throughput (Table~\ref{tab:efficiency}). Batch-1 GPU latency improves only 3.3$\times$, because a 3\,ms forward pass of a small model is dominated by kernel-launch overhead rather than arithmetic. At 64 tokens, linear attention brings no benefit: Linformer is on a par with fused softmax attention, and Performer is 1.7$\times$ (CPU) to 3.6$\times$ (T4) slower, because the random-feature map adds work that only pays off at long sequences, and its throughput is half that of the standard student.
-
-The scaling benchmark (Fig.~\ref{fig:scaling}) shows where the crossover lies. On the laptop CPU, Linformer and Performer overtake fused softmax attention between 256 and 1024 tokens; at 1024 tokens Linformer is 1.6$\times$ and Performer 1.2$\times$ faster, and at 4096 tokens they are 3.2$\times$ (208 vs.\ 672\,ms) and 2.7$\times$ faster, and 7.5$\times$ and 6.2$\times$ faster than naive attention. On the T4, fused attention is so efficient that latency is flat up to 1024 tokens (3.3\,ms); only at 4096 tokens does Linformer become faster (6.4 vs.\ 9.8\,ms), while Performer remains slower (10.6\,ms). Naive attention, by contrast, grows from 4.5 to 41.5\,ms and runs out of memory at batch 32. Fused exact attention is therefore the right choice on GPUs at the sequence lengths of typical image classifiers, while linear attention pays off on CPUs and for long sequences (high resolutions or small patches).
-
-\subsection{Accuracy--Efficiency Trade-off}
-\label{sec:res-pareto}
+The student needs 95$\times$ fewer FLOPs than the teacher, is 42$\times$ faster on the laptop CPU (10.0 vs.\ 420\,ms) and has 43$\times$ higher T4 throughput (Table~\ref{tab:efficiency}); batch-1 GPU latency improves only 3.3$\times$, because a 3\,ms forward pass is dominated by kernel-launch overhead. At 64 tokens, linear attention brings no benefit: Linformer is on a par with fused softmax attention and Performer is 1.7$\times$ (CPU) to 3.6$\times$ (T4) slower. The scaling benchmark (Fig.~\ref{fig:scaling}) locates the crossover: on the CPU, Linformer and Performer overtake fused attention between 256 and 1024 tokens and are 3.2$\times$ (208 vs.\ 672\,ms) and 2.7$\times$ faster at 4096 tokens. On the T4, fused attention is flat up to 1024 tokens; only at 4096 tokens is Linformer faster (6.4 vs.\ 9.8\,ms), while Performer remains slower. Naive attention grows from 4.5 to 41.5\,ms.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{pareto_params.pdf}
-\caption{Test top-1 accuracy versus parameters (log scale). Faded markers: CE or output-only KD; solid markers: output + feature KD; large markers: assistants.}
+\includegraphics[width=\textwidth]{pareto_params.pdf}
+\caption{Primary metric versus parameters (log scale). Circles: CE; squares: direct KD; triangles: progressive KD; faded: output-only knowledge; large markers: assistants.}
 \label{fig:pareto}
 \end{figure}
 
-Fig.~\ref{fig:pareto} shows that, at a fixed parameter budget, the choice of distillation protocol moves the student by up to 8.6 points, more than the four-fold increase in parameters from student to assistant (TA-out 56.7\% vs.\ the directly feature-distilled student 61.7\%). On CIFAR-100, the Pareto front consists of the standard-attention student with direct output + feature KD and, at four times the size, TA-feat, which is only 0.5 points better. For CPU deployment at short sequences, the directly distilled Linformer student is a close alternative (60.8\%, 8.4\,ms).
-
-\subsection{Representation Similarity and Calibration}
-\label{sec:res-cka}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.7\textwidth]{cka_cifar100.pdf}
-\caption{Linear CKA between student and teacher pooled features on the CIFAR-100 test set: CLS token and mean patch token at the middle and last block.}
-\label{fig:cka}
-\end{figure}
-
-Feature hints are what make the student's representation resemble the teacher's (Fig.~\ref{fig:cka}). Output-only KD leaves the last-block CKA at the level of the supervised student (0.20 vs.\ 0.19 for mean-patch features), while output + feature KD raises it to 0.44 and the mid-block CKA from 0.71 to 0.83. The same picture holds for Linformer (0.27 $\rightarrow$ 0.45) and Performer (0.10 $\rightarrow$ 0.37). Progressive students reach a similar last-block CKA to direct ones (0.44 for standard attention), although they never see the teacher: the assistant transmits the teacher's representation, but transmits less of its \emph{decision function}.
-
-Distillation also makes the students much better calibrated. Supervised students are severely overconfident (ECE 25.5--26.6, NLL 2.46--2.74), because the long schedule drives the training loss towards zero on a small dataset. Directly distilled students with feature hints reduce the ECE by more than half (11.5--12.7) and the NLL by 0.7 nats, approaching the teacher's ECE of 9.1. Progressive students are less well calibrated (ECE 17.6--19.5), inheriting the overconfidence of their assistants (ECE 13.3--16.6). Interestingly, supervised students have the highest macro one-vs-rest AUROC (96.8 vs.\ 96.0 for the best KD student), even though their top-1 accuracy is 7 points lower; their ranking of the classes is good, but their top choice is not.
-
-\subsection{Ablations}
-\label{sec:res-ablations}
-\res{A1: progressive gain for the nano student (100$\times$) vs.\ the student (32$\times$). A2: effect of attention transfer. A3: best temperature. A4: sensitivity to $k$ and $m$. These runs are queued after the second and third seeds.}
+Across datasets (Fig.~\ref{fig:pareto}), the distillation protocol moves the student by more than the four-fold increase in parameters from student to assistant: on CIFAR-100, DermaMNIST and RetinaMNIST the best 2.7M student beats the best 10.7M assistant, and on Tiny-ImageNet and ChestMNIST it trails it by only 2.5 points and 0.3 AUROC points.
 
 % ===========================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Does progressive distillation help ViTs?}
-Not in our setting, so far. Progressive KD was never better than direct KD on CIFAR-100, and with feature knowledge it was 2.9--3.2 points worse. The reason is visible in Table~\ref{tab:teachers}: the premise of TAKD~\cite{mirzadeh2020takd} is that the assistant is a \emph{better} teacher for the student than the large model because it is closer in capacity, but a ViT assistant trained from scratch on 45k images for 50 epochs is not much better than the student itself (62.1\% vs.\ 61.7\%) and 30 points below the teacher. Capacity is not the bottleneck for ViTs trained from scratch on small datasets: data and schedule are, consistent with the data hunger of ViTs~\cite{touvron2021deit,steiner2022augreg}. The capacity-gap argument of Cho and Hariharan~\cite{cho2019efficacy} also does not apply, because the gap that the teacher's soft targets must bridge is not too large to learn from: the directly distilled student closes 19\% of it. Whether progressive KD helps when the assistant is itself strong (\eg pretrained, or trained much longer), or when the student is much smaller (ablation A1), remains to be tested \res{pending}.
+\paragraph{When does progressive distillation help?}
+Rarely, in our setting. The premise of TAKD~\cite{mirzadeh2020takd} is that the assistant is a better teacher because it is closer in capacity. A ViT assistant trained from scratch, however, is barely more accurate than the student it is supposed to teach (Table~\ref{tab:teachers}): for ViTs on small datasets the bottleneck is data and schedule, not capacity~\cite{touvron2021deit,steiner2022augreg}. Where direct KD already transfers a lot (CIFAR-100, Tiny-ImageNet, standard attention), routing the signal through a weaker intermediary loses information, and the loss is largest for feature knowledge, whose hints then come from a lossy 384-dimensional copy. The nano ablation shows that a larger capacity gap does not reverse this. Progressive KD becomes neutral or helpful when direct KD transfers little, \ie on the small medical datasets, and in particular for the DermaMNIST Linformer student. There, the student must match the features of a teacher with exact attention over 196 tokens using a rank-64 approximation over 256 tokens; the assistant, with exact attention on the student's own input, provides targets that are easier to fit. This suggests that the relevant gap is one of \emph{architecture and input}, not of size, and that an assistant pays off when it bridges such a mismatch or when it is itself much stronger than the student (\eg pretrained).
 
-\paragraph{What does feature supervision add?}
-Most of the benefit. Pooled-feature hints add 5.2 points to direct logit KD and are responsible for 73\% of the total gain over supervised training. CKA confirms that they align the student's representation with the teacher's, which logit matching alone does not do. The hints are less effective through an assistant ($+2.8$), presumably because the assistant's 384-dimensional features are a lossy copy of the teacher's.
+\paragraph{Feature supervision and efficient attention.}
+Pooled-feature hints are cheap, align the student's representation with the teacher's and give most of the KD gain on natural images; attention transfer adds a further 2.4 points. Linformer is the better linear approximation for distillation: it stays within about one point of softmax attention when its rank is not too small relative to the sequence and reaches parity at full rank, whereas Performer's random features cost 2--6 points. In speed, linear attention pays off only on CPUs beyond about 1000 tokens; at the 64--256 tokens of our classifiers, fused exact attention is as fast or faster.
 
-\paragraph{When is efficient attention worth it?}
-Linformer is the better linear approximation for distillation: it retains the accuracy of softmax attention within one point at a negligible parameter cost and benefits from KD as much as the standard student. Performer's random-feature approximation costs 6 points at the same budget, although distillation closes the same fraction of the gap. In terms of speed, linear attention brings no advantage at the 64- to 256-token sequences of our image classifiers, especially against fused GPU kernels, and becomes worthwhile only on CPUs beyond about 1000 tokens. Hypothesis H3 therefore holds for Linformer at long sequences, but it does not hold at short ones.
-
-\paragraph{Natural vs.\ medical images.}
-The early RetinaMNIST results suggest that, with about 1{,}000 training images, no distillation protocol lifts a ViT trained from scratch far above the supervised baseline. This is a regime in which pretraining the student, or distilling into a pretrained student, may matter more than the choice of protocol. DermaMNIST and ChestMNIST, which have 7k and 78k training images, will show whether the CIFAR-100 conclusions transfer \res{pending}.
-
-\paragraph{Guidelines (provisional).}
-(i) Distil directly from the strongest teacher, with cached, view-consistent targets. (ii) Always add feature hints on pooled intermediate representations; they are cheap and give most of the gain. (iii) Do not insert an assistant trained from scratch; an assistant is worth its cost only if it is substantially more accurate than the student can become on its own. (iv) Use fused softmax attention on GPUs; consider Linformer on CPUs or for sequences longer than about 1000 tokens; prefer Linformer to Performer for distilled students. (v) Distillation is also a calibration method: KD students are much better calibrated than supervised ones.
+\paragraph{Guidelines.}
+(i) Distil directly from the strongest teacher, with cached, view-consistent targets. (ii) Add pooled-feature hints, and attention transfer for standard-attention students. (iii) Do not insert an assistant trained from scratch unless it is substantially stronger than the student or bridges an architectural mismatch; on small medical datasets an assistant is harmless and can stabilize the student. (iv) Use fused softmax attention on GPUs; consider Linformer with a sufficient rank on CPUs or beyond about 1000 tokens; prefer Linformer to Performer. (v) On large datasets, KD also halves the calibration error.
 
 \paragraph{Limitations.}
-The schedules are short (50 student epochs on CIFAR-100) and determined by free-tier compute, so absolute accuracies are below those of longer recipes; all configurations share the same budget, so the comparisons are controlled, but the ranking of progressive and direct KD might change with much longer training of the assistant. This draft rests on one seed per configuration; per-sample McNemar tests and bootstrap intervals partly offset this, but seed-to-seed variation is not yet measured. The medical datasets are the low-resolution MedMNIST versions of the proposed tasks, and two of them use a different image source than originally planned (HAM10000 instead of ISIC 2019, DeepDRiD instead of APTOS), so absolute performance is not comparable with full-resolution clinical systems. The teacher sees upsampled low-resolution images. The view bank restricts augmentation to a finite set of crops and flips and excludes mixing augmentations that could make distillation more effective~\cite{beyer2022patient}. We study a single assistant and a single plain-ViT family; multiple assistants~\cite{son2021dgkd}, hierarchical students and other efficient-attention mechanisms~\cite{xiong2021nystromformer} are left for future work.
+The schedules are short and dictated by the compute budget, so absolute accuracies are below those of longer recipes, and a much longer-trained or pretrained assistant might change the ranking of the strategies. Tiny-ImageNet and ChestMNIST have two seeds, and the multi-label ChestMNIST comparisons rely on underpowered $t$-tests. The medical datasets are low-resolution MedMNIST versions, two with a different image source than proposed (HAM10000 instead of ISIC 2019, DeepDRiD instead of APTOS), so absolute performance is not comparable with clinical systems, and RetinaMNIST's 400 test images give wide confidence intervals. The view bank excludes fresh crops and mixing augmentations~\cite{beyer2022patient}. We study one assistant and one plain-ViT family; multiple assistants~\cite{son2021dgkd}, hierarchical students and other efficient attention~\cite{xiong2021nystromformer} are left for future work.
 
 % ===========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented a controlled, cross-domain study of progressive knowledge distillation and efficient attention for compressing Vision Transformers, enabled by a cached view-bank protocol for consistent offline distillation. Compressing an 86M-parameter ViT-B/16 into a 2.7M-parameter student on CIFAR-100, we found that direct distillation with pooled-feature hints is the most effective protocol (+7.0 points over supervised training, 19\% of the gap to the teacher closed, ECE halved); that progressive distillation through an assistant trained from scratch does not help and, with feature knowledge, hurts by about 3 points, because such an assistant is barely stronger than the student; and that Linformer students retain the distilled accuracy within one point, whereas Performer students lose six points, with linear attention paying off in latency only on CPUs and for sequences beyond about 1000 tokens. Whether these conclusions hold across seeds and on the medical tasks is the subject of the remaining experiments \res{pending}. Future work includes pretrained and multi-step assistants, higher-resolution medical data and hardware-specific deployment.
+We presented a controlled, cross-domain study of progressive knowledge distillation and efficient attention for compressing Vision Transformers, made affordable by a cached view-bank protocol. Across 177 runs on two natural-image and three medical datasets, direct distillation with pooled-feature hints is the most reliable way to compress an 86M-parameter ViT-B/16 into a 2.7M-parameter student: it gains 7.6 points on the natural datasets and 6.7 AUROC points on ChestMNIST, closes up to 79\% of the teacher--student gap and halves the calibration error on natural images, and attention transfer adds 2.4 points more. Progressive distillation through an assistant trained from scratch does not help standard-attention students and hurts by up to 3.8 points on CIFAR-100, even at 100$\times$ compression; it is neutral on the medical tasks and helps only where it bridges an architectural mismatch (Linformer on DermaMNIST, $+3.0$ points). Linformer students retain the distilled accuracy within about one point and pay off in latency on CPUs and for long sequences, whereas Performer students lose 2--6 points. Future work includes pretrained and multi-step assistants, higher-resolution medical data and hardware-specific deployment.
 
 % ---------------------------------------------------------------------------
 \begin{credits}
